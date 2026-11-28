@@ -357,8 +357,8 @@ ${D} .fs-mp-go { background: rgba(13,20,36,.92); border-top-color: rgba(148,163,
 @media (max-width: 640px) { .fs-kpis { gap: 6px; } .fs-kpi { padding: 10px; border-radius: 14px; } .fs-kpi b { font-size: 15px; } .fs-kpi span { font-size: 11px; } }
 .fs-kpis4 { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 760px) { .fs-kpis4 { grid-template-columns: 1fr 1fr; } }
-.fs-2col { display: grid; grid-template-columns: 1fr; gap: 0 14px; align-items: start; }
-@media (min-width: 1000px) { .fs-2col { grid-template-columns: 1fr 1fr; } .fs-sticky-col { position: sticky; top: 170px; } }
+.fs-2col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 14px; align-items: start; }
+@media (min-width: 1000px) { .fs-2col { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .fs-sticky-col { position: sticky; top: 170px; } }
 ${D} .fs-kpi { background: #111A2E; border: 1px solid rgba(148,163,184,.12); }
 ${D} .fs-kpi span { color: #93A3BA; }
 main details > summary { list-style: none; }
@@ -369,9 +369,9 @@ main details[open] > summary { margin-bottom: 8px; }
 
 
 /* ---------- trasferimenti: percorso da → a ---------- */
-.fs-cards2 { display: grid; gap: 10px; grid-template-columns: 1fr; }
+.fs-cards2 { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
 .fs-cards2 > .fs-span { grid-column: 1 / -1; }
-@media (min-width: 1000px) { .fs-cards2 { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1000px) { .fs-cards2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .fs-trf-route { position: relative; padding-left: 20px; }
 .fs-trf-route::before { content: ""; position: absolute; left: 5px; top: 11px; bottom: 11px; border-left: 2px dashed #94A3B8; }
 .fs-trf-route > div { position: relative; font-weight: 800; font-size: 15px; line-height: 1.35; padding: 2px 0; }
@@ -654,6 +654,10 @@ ${D} .fs-rename-btn { background: #17233D !important; border-color: rgba(148,163
 .fs-buse button.on { background: linear-gradient(135deg, #3B82F6, #1D4ED8) !important; color: #fff !important; border-color: transparent !important; }
 .fs-buse button small { opacity: .7; font-weight: 700; }
 ${D} .fs-buse button:not(.on) { background: #111A2E !important; border-color: rgba(148,163,184,.2) !important; color: #CBD5E1 !important; }
+
+/* nessuna pagina più larga dello schermo: niente scorrimento di lato */
+html, body { overflow-x: hidden; }
+main { overflow-x: clip; max-width: 100vw; }
 
 /* niente animazioni per chi le ha tolte dal telefono o usa la modalità leggera */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
