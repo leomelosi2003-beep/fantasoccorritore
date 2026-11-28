@@ -567,6 +567,7 @@ function missionIcon(m: MissionPin, mineGoing: boolean) {
   ic = L.divIcon({
     className: "",
     html: `<div class="fs-mpin c-${m.code}${m.contestable ? " ct" : ""}${mineGoing ? " mine" : ""}" style="width:${big}px;height:${big}px">
+      ${m.code === "rosso" ? `<i class="fs-mpin-halo" style="animation-delay:-${(Math.abs(Math.round(m.lat * 1000 + m.lng * 1000)) % 18) / 10}s"></i>` : ""}
       <i class="fs-mpin-drop" style="background:linear-gradient(135deg, ${color}, ${CODE_DARK[m.code]})"></i>
       <b class="fs-mpin-in" style="color:${color === "#EAB308" ? "#854D0E" : color};font-size:${m.category === "mare" ? 17 : 13}px">${missionKind(m).glyph}</b>
       ${m.contestable ? `<span class="fs-mpin-ct">⚔️</span>` : ""}
@@ -629,7 +630,15 @@ const DOT_ZOOM = 11.5;   // le ambulanze diventano pallini già da qui (più leg
 function ViewWatcher({ onView }: { onView: (v: { z: number; b: L.LatLngBounds }) => void }) {
   const tm = useRef<ReturnType<typeof setTimeout> | null>(null);
   const map = useMapEvents({
-    moveend: () => { if (tm.current) clearTimeout(tm.current); tm.current = setTimeout(() => onView({ z: map.getZoom(), b: map.getBounds().pad(0.3) }), 120); },
+    moveend: () => { if (tm.current) clearTimeout(tm.current); tm.current = setTimeout(() => onView({ z: map.getZoom(), b: map.getBounds().pad(0.6) }), 60); },
+    // all'inizio dello zoom so già dove arriva la mappa: disegno subito i servizi di quella zona (prima comparivano solo a zoom finito)
+    zoomanim: (e: L.ZoomAnimEvent) => {
+      if (tm.current) clearTimeout(tm.current);
+      const half = map.getSize().divideBy(2);
+      const c = map.project(e.center, e.zoom);
+      const b = L.latLngBounds(map.unproject(c.subtract(half), e.zoom), map.unproject(c.add(half), e.zoom));
+      onView({ z: e.zoom, b: b.pad(0.6) });
+    },
   });
   useEffect(() => { onView({ z: map.getZoom(), b: map.getBounds().pad(0.3) }); }, [map]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;

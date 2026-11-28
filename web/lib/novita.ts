@@ -4,6 +4,11 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 
 export const NOVITA: Novita[] = [
   {
+    id: "2026-11-29a", date: "29 novembre 2026", title: "🗺️ Zoom della mappa più pulito",
+    items: ["Avvicinando o allontanando la mappa i servizi della nuova zona compaiono subito, senza sparire per un attimo.",
+            "Niente più macchie rosse sfocate durante lo zoom; l'onda dei codici rossi ora è un cerchio sottile."],
+  },
+  {
     id: "2026-11-28a", date: "28 novembre 2026", title: "🔁 Uso dei mezzi sistemato + tasto per tutta la sede",
     items: ["Nuovo uso «🔁 Entrambi»: l'ambulanza fa sia emergenze sia ordinari (dialisi e dimissioni). Si sceglie nel Garage, in Dettagli e azioni.",
             "Prima l'automatica non rispettava l'uso scelto (mandava i mezzi «solo ordinari» sulle emergenze e viceversa, e restavano fermi): ora lo rispetta.",

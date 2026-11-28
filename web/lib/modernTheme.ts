@@ -518,15 +518,17 @@ ${D} .fs-vimg.st-manutenzione { background: radial-gradient(circle at 50% 130%, 
 .fs-mpin.ct .fs-mpin-drop { border: 2.5px dashed #0B1B33; }
 .fs-mpin-in { position: absolute; left: 50%; top: 50%; width: 62%; height: 62%; transform: translate(-50%, -50%); border-radius: 50%; background: #fff;
   display: grid; place-items: center; font-weight: 900; font-family: system-ui, sans-serif; line-height: 1; box-shadow: inset 0 -2px 0 rgba(15,23,42,.08); }
-.fs-mpin.c-rosso::before { content: ""; position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; margin: -50% 0 0 -50%; border-radius: 50%;
-  background: rgba(225,29,72,.45); animation: fsPinPulse 1.8s ease-out infinite; z-index: -1; }
-@keyframes fsPinPulse { 0% { transform: scale(.6); opacity: .9 } 100% { transform: scale(2.1); opacity: 0 } }
+.fs-mpin-halo { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 50%; pointer-events: none;
+  border: 2px solid rgba(225,29,72,.55); animation: fsPinPulse 1.8s ease-out infinite; z-index: -1; box-sizing: border-box; }
+@keyframes fsPinPulse { 0% { transform: scale(.8); opacity: .8 } 100% { transform: scale(1.7); opacity: 0 } }
 .fs-mpin-ct { position: absolute; right: -10px; top: -10px; font-size: 14px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
 .fs-mpin-me { position: absolute; left: -10px; top: -10px; background: linear-gradient(135deg,#3B82F6,#1E3A8A); color: #fff; border-radius: 999px;
   font-size: 10px; padding: 1px 4px; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .fs-bpin { box-shadow: 0 6px 14px rgba(15,23,42,.35), inset 0 1px 0 rgba(255,255,255,.6); }
 .fs-bpin.mine { box-shadow: 0 0 0 3px rgba(37,99,235,.25), 0 8px 18px rgba(30,58,138,.4); }
-body.fs-lite .fs-mpin.c-rosso::before, .fs-zooming .fs-mpin.c-rosso::before { display: none; }
+body.fs-lite .fs-mpin-halo, .fs-zooming .fs-mpin-halo, .leaflet-zoom-anim .fs-mpin-halo { display: none; }
+/* durante lo zoom il disegno a puntini veniva ingrandito e diventava macchie sfocate: lo nascondo finché lo zoom non finisce */
+.leaflet-zoom-anim .leaflet-overlay-pane canvas, .fs-zooming .leaflet-overlay-pane canvas { visibility: hidden; }
 
 
 html body .fs-fleet .fs-fleet-ico { padding: 0 !important; background: transparent !important; overflow: visible !important; box-shadow: none !important; line-height: 0; width: 46px !important; height: 46px !important; }
