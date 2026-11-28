@@ -5,7 +5,7 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 export const NOVITA: Novita[] = [
   {
     id: "2026-11-29a", date: "29 novembre 2026", title: "🗺️ Zoom della mappa più pulito",
-    items: ["Avvicinando o allontanando la mappa i servizi della nuova zona compaiono subito, senza sparire per un attimo.",
+    items: ["Zoom più fluido nelle zone con tanti simboli: durante lo zoom spariscono per un attimo ombre, animazioni e mezzi in viaggio, che tornano appena ti fermi.",
             "Niente più macchie rosse sfocate durante lo zoom; l'onda dei codici rossi ora è un cerchio sottile."],
   },
   {

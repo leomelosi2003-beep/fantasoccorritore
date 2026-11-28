@@ -529,6 +529,11 @@ ${D} .fs-vimg.st-manutenzione { background: radial-gradient(circle at 50% 130%, 
 body.fs-lite .fs-mpin-halo, .fs-zooming .fs-mpin-halo, .leaflet-zoom-anim .fs-mpin-halo { display: none; }
 /* durante lo zoom il disegno a puntini veniva ingrandito e diventava macchie sfocate: lo nascondo finché lo zoom non finisce */
 .leaflet-zoom-anim .leaflet-overlay-pane canvas, .fs-zooming .leaflet-overlay-pane canvas { visibility: hidden; }
+/* zoom fluido anche dove ci sono tanti simboli: mentre si fa zoom niente ombre, filtri e animazioni sui segnaposti, e i mezzi in viaggio si nascondono */
+.fs-zooming .leaflet-marker-pane *, .leaflet-zoom-anim .leaflet-marker-pane * { box-shadow: none !important; filter: none !important; animation: none !important;
+  transition: none !important; backdrop-filter: none !important; }
+.fs-zooming .leaflet-marker-icon.fs-mv, .leaflet-zoom-anim .leaflet-marker-icon.fs-mv, .fs-zooming .leaflet-tooltip-pane, .fs-zooming .leaflet-shadow-pane { visibility: hidden; }
+.fs-map .leaflet-marker-pane { contain: layout style; }
 
 
 html body .fs-fleet .fs-fleet-ico { padding: 0 !important; background: transparent !important; overflow: visible !important; box-shadow: none !important; line-height: 0; width: 46px !important; height: 46px !important; }

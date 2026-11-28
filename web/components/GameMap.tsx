@@ -630,15 +630,7 @@ const DOT_ZOOM = 11.5;   // le ambulanze diventano pallini già da qui (più leg
 function ViewWatcher({ onView }: { onView: (v: { z: number; b: L.LatLngBounds }) => void }) {
   const tm = useRef<ReturnType<typeof setTimeout> | null>(null);
   const map = useMapEvents({
-    moveend: () => { if (tm.current) clearTimeout(tm.current); tm.current = setTimeout(() => onView({ z: map.getZoom(), b: map.getBounds().pad(0.6) }), 60); },
-    // all'inizio dello zoom so già dove arriva la mappa: disegno subito i servizi di quella zona (prima comparivano solo a zoom finito)
-    zoomanim: (e: L.ZoomAnimEvent) => {
-      if (tm.current) clearTimeout(tm.current);
-      const half = map.getSize().divideBy(2);
-      const c = map.project(e.center, e.zoom);
-      const b = L.latLngBounds(map.unproject(c.subtract(half), e.zoom), map.unproject(c.add(half), e.zoom));
-      onView({ z: e.zoom, b: b.pad(0.6) });
-    },
+    moveend: () => { if (tm.current) clearTimeout(tm.current); tm.current = setTimeout(() => onView({ z: map.getZoom(), b: map.getBounds().pad(0.5) }), 60); },
   });
   useEffect(() => { onView({ z: map.getZoom(), b: map.getBounds().pad(0.3) }); }, [map]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
@@ -1587,7 +1579,8 @@ export default function GameMap() {
           </div>
         )}
       </div>
-      <MapContainer ref={mapRef} center={[43.60, 10.42]} zoom={11} zoomSnap={0} zoomDelta={0.5} wheelPxPerZoomLevel={90} className="fs-map" style={{ width: "100%" }} preferCanvas>
+      <MapContainer ref={mapRef} center={[43.60, 10.42]} zoom={11} zoomSnap={0} zoomDelta={0.5} wheelPxPerZoomLevel={90} className="fs-map" style={{ width: "100%" }} preferCanvas
+                    markerZoomAnimation={false} fadeAnimation={false}>
         <OneFingerZoom enabled={oneFinger} />
         <ZoomGuard />
         <ViewWatcher onView={setMv} />
