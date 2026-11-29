@@ -4,6 +4,11 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 
 export const NOVITA: Novita[] = [
   {
+    id: "2026-11-29b", date: "29 novembre 2026", title: "🚑 Pannello «I tuoi mezzi» sistemato",
+    items: ["Sul telefono il pannello dei mezzi a volte diventava tutto bianco o sfocato: ora si vede sempre bene, anche con tanti mezzi.",
+            "Lo scorrimento della lista è più leggero."],
+  },
+  {
     id: "2026-11-29a", date: "29 novembre 2026", title: "🗺️ Zoom della mappa più pulito",
     items: ["Zoom più fluido nelle zone con tanti simboli: durante lo zoom spariscono per un attimo ombre, animazioni e mezzi in viaggio, che tornano appena ti fermi.",
             "Niente più macchie rosse sfocate durante lo zoom; l'onda dei codici rossi ora è un cerchio sottile."],
