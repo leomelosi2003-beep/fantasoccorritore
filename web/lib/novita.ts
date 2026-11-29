@@ -5,7 +5,8 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 export const NOVITA: Novita[] = [
   {
     id: "2026-11-29b", date: "29 novembre 2026", title: "🚑 Pannello «I tuoi mezzi» sistemato",
-    items: ["Gli avvisi di tornei e sfide («Hai un incontro in corso», «Ti hanno sfidato») non coprono più la mappa: li trovi in cima al menu, con il pallino su Tornei e sfide.","Sul telefono il pannello dei mezzi a volte diventava tutto bianco o sfocato: ora si vede sempre bene, anche con tanti mezzi.",
+    items: ["Garage: nelle intestazioni delle sedi ora c'è solo il nome della sede, senza il nome dell'alleanza.",
+            "Gli avvisi di tornei e sfide («Hai un incontro in corso», «Ti hanno sfidato») non coprono più la mappa: li trovi in cima al menu, con il pallino su Tornei e sfide.","Sul telefono il pannello dei mezzi a volte diventava tutto bianco o sfocato: ora si vede sempre bene, anche con tanti mezzi.",
             "Lo scorrimento della lista è più leggero."],
   },
   {
