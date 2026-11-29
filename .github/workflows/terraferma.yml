@@ -1,0 +1,26 @@
+name: terraferma
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  terra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq gdal-bin >/dev/null
+      - run: |
+          curl -sSL -o land.zip https://osmdata.openstreetmap.de/download/simplified-land-polygons-complete-3857.zip
+          unzip -q land.zip
+          shp=$(ls simplified-land-polygons-complete-3857/*.shp)
+          ogr2ogr -f PGDump terra.sql "$shp" -t_srs EPSG:4326 -clipdst 6.4 35.3 18.8 47.3 -nlt PROMOTE_TO_MULTI \
+            -nln public.land_polygons -lco GEOMETRY_NAME=geom -lco FID=id -lco SPATIAL_INDEX=NONE -lco CREATE_SCHEMA=OFF -lco DROP_TABLE=IF_EXISTS -select ""
+          ls -la terra.sql; grep -c "INSERT\|^0" terra.sql || true; head -c 600 terra.sql
+          { echo "-- 0290: terraferma (poligoni di terra OpenStreetMap semplificati, ritagliati sull'Italia) per non far nascere servizi di terra in mare"
+            sed -e '/^BEGIN;/d' -e '/^COMMIT;/d' -e '/^SET /d' -e '/SELECT pg_catalog.set_config/d' terra.sql
+            echo "create index if not exists land_polygons_geom_idx on public.land_polygons using gist (geom);"
+            echo "alter table public.land_polygons enable row level security;"
+            echo "do \$\$ begin raise notice 'ESITO poligoni di terra: %', (select count(*) from public.land_polygons); end \$\$;"
+          } > server/sql-auto/0290_terraferma.sql
+          ls -la server/sql-auto/0290_terraferma.sql
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add server/sql-auto/0290_terraferma.sql && git commit -m "Terraferma: poligoni di terra per l'Italia" && git pull --rebase -q && git push
