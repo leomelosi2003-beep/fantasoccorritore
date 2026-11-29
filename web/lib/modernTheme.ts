@@ -233,7 +233,7 @@ ${D} main th { background: #17233D; color: #93A3BA; }
 .fs-fuel-bar { border-radius: 99px !important; }
 .fs-fuel-bar > span { background-image: linear-gradient(90deg, rgba(255,255,255,.25), transparent) !important; }
 .fs-legend-box .fs-legend-h { color: #64748B !important; }
-.fs-notes .fs-note { backdrop-filter: blur(8px); }
+.fs-notes .fs-note { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; transform: translateZ(0); }
 .fs-badge, .fs-fleet-badge { border-width: 2px !important; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
 .fs-mis-popup .fs-mis-bar, .fs-amb-popup .fs-amb-bar { background-image: linear-gradient(135deg, rgba(255,255,255,.18), transparent) !important; }
 .fs-amb-cancel { border-radius: 12px !important; background: linear-gradient(135deg, #475569, #1E293B) !important; }

@@ -643,7 +643,7 @@ export default function GameMap() {
   const [fires, setFires] = useState<{ mission_id: string; lat: number; lng: number; severity: number; intensity: number; radius_m: number }[]>([]);
   const [bases, setBases] = useState<BasePin[]>([]);
   const [org, setOrg] = useState<Organization | null>(null);
-  const [notes, setNotes] = useState<{ id: string; text: string; href: string }[]>([]);
+  const [notes, setNotes] = useState<{ id: string; text: string; href: string; menu?: boolean }[]>([]);
   const [shownFunds, setShownFunds] = useState<number | null>(null);
 
   const [hiddenNotes, setHiddenNotes] = useState<string[]>([]);
@@ -957,7 +957,7 @@ export default function GameMap() {
         supabase.from("acquisition_offers").select("id,price,buyer:organizations!acquisition_offers_buyer_org_fkey(name)")
           .eq("seller_org", myId).eq("status", "in_attesa"),
       ]);
-      const list: { id: string; text: string; href: string }[] = [];
+      const list: { id: string; text: string; href: string; menu?: boolean }[] = [];
       for (const i of (inv.data as unknown as { id: string; alliances: { name: string } | null }[]) ?? [])
         list.push({ id: i.id, href: "/alleanza", text: `🤝 Sei invitato nell'alleanza «${i.alliances?.name ?? "?"}»` });
       for (const o of (off.data as unknown as { id: string; price: number; buyer: { name: string } | null }[]) ?? [])
@@ -970,8 +970,8 @@ export default function GameMap() {
       if (((pr as unknown[]) ?? []).length) list.push({ id: "press-request", href: "/notizie", text: "🎙️ Il FantaGiornale 24 vuole intervistarvi: rispondete alle domande per finire in prima pagina!" });
       const { data: ca } = await supabase.rpc("my_contest_alerts");
       const al = (ca as { challenges_in: number; live: number } | null);
-      if (al?.challenges_in) list.push({ id: "challenge-in", href: "/tornei?tab=sfide", text: `⚔️ ${al.challenges_in === 1 ? "Un'associazione ti ha sfidato" : `Hai ${al.challenges_in} sfide`}: accetta entro 30 minuti!` });
-      if (al?.live) list.push({ id: "contest-live", href: "/tornei", text: `🔥 Hai ${al.live === 1 ? "un incontro" : `${al.live} incontri`} in corso: manda più servizi che puoi!` });
+      if (al?.challenges_in) list.push({ id: "challenge-in", menu: true, href: "/tornei?tab=sfide", text: `⚔️ ${al.challenges_in === 1 ? "Un'associazione ti ha sfidato" : `Hai ${al.challenges_in} sfide`}: accetta entro 30 minuti!` });
+      if (al?.live) list.push({ id: "contest-live", menu: true, href: "/tornei", text: `🔥 Hai ${al.live === 1 ? "un incontro" : `${al.live} incontri`} in corso: manda più servizi che puoi!` });
       if (open.length) list.push({ id: "livery-runoff", href: "/classifica?livree=1", text: "⚖️ Pareggio nel concorso livree: vota la più bella tra le livree a pari voti!" });
       setNotes(list);
     }
@@ -1340,9 +1340,9 @@ export default function GameMap() {
                           }} />}
 
       {/* Richieste e proposte: ben visibili sulla mappa */}
-      {notes.filter((n) => !hiddenNotes.includes(n.id)).length > 0 && (
+      {notes.filter((n) => !n.menu && !hiddenNotes.includes(n.id)).length > 0 && (
         <div className="fs-notes">
-          {notes.filter((n) => !hiddenNotes.includes(n.id)).map((n) => (
+          {notes.filter((n) => !n.menu && !hiddenNotes.includes(n.id)).map((n) => (
             <div key={n.id} className="fs-note">
               <span style={{ fontSize: 22 }}>📬</span>
               <div style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 14 }}>{n.text}</div>
@@ -1405,7 +1405,7 @@ export default function GameMap() {
               if (isAdmin) groups.push(["Admin", [["🛠️", "Admin", "#7C3AED", "/admin"]]]);
               const badgeOf = (href: string) => href === "/alleanza" ? notes.filter((n) => n.href === "/alleanza").length
                 : href === "/offerte" ? notes.filter((n) => n.href === "/offerte").length
-                : href === "/obiettivi" ? objReady : href === "/officina" ? shopAlerts : href === "/novita" ? (novUnseen ? 1 : 0) : href === "/personale" ? staffNew : 0;
+                : href === "/obiettivi" ? objReady : href === "/officina" ? shopAlerts : href === "/novita" ? (novUnseen ? 1 : 0) : href === "/personale" ? staffNew : href === "/tornei" ? notes.filter((n) => n.menu).length : 0;
               const q = menuQ.trim().toLowerCase();
               const shown = groups.map(([g, items]) => [g, items.filter(([, l]) => !q || l.toLowerCase().includes(q) || g.toLowerCase().includes(q))] as [string, It[]])
                                   .filter(([, items]) => items.length);
@@ -1431,6 +1431,11 @@ export default function GameMap() {
               ];
               return (
                 <>
+                  {notes.filter((n) => n.menu).map((n) => (
+                    <button key={n.id} className="fs-menu-alert" onClick={() => { setMenuOpen(false); setMenuQ(""); router.push(n.href); }}>
+                      <span style={{ flex: 1, minWidth: 0 }}>{n.text}</span><b>Apri ›</b>
+                    </button>
+                  ))}
                   <input className="fs-menu-search" value={menuQ} onChange={(e) => setMenuQ(e.target.value)} placeholder="🔎 Cerca nel menu…" />
                   {shown.map(([group, items]) => (
                     <Fragment key={group}>
@@ -2282,6 +2287,10 @@ export default function GameMap() {
         .fs-badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; background: #DC2626;
           color: #fff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; padding: 0 5px;
           border: 2px solid #fff; animation: note-pulse 1.4s infinite; }
+        .fs-menu-alert { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: none; cursor: pointer;
+          background: linear-gradient(135deg,#FB923C,#E11D48); color: #fff; font-weight: 700; font-size: 14px; line-height: 1.3;
+          border-radius: 14px; padding: 11px 13px; margin: 0 0 8px; }
+        .fs-menu-alert b { background: #fff; color: #E11D48; border-radius: 9px; padding: 5px 10px; font-size: 13px; white-space: nowrap; }
         .fs-notes { position: absolute; z-index: 1050; bottom: 80px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 20px));
           display: grid; gap: 8px; }
         .fs-note { display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg,#F59E0B,#B45309); color: #fff;
