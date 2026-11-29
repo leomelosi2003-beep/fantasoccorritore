@@ -4,6 +4,12 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 
 export const NOVITA: Novita[] = [
   {
+    id: "2026-11-29c", date: "29 novembre 2026", title: "🛞 Gommista più semplice",
+    items: ["In Officina › Gomme c'è il «Cambio gomme in un tocco»: scegli la sede (o tutte), scegli le gomme e premi un solo tasto.",
+            "Compra da solo i treni che mancano e li monta ai mezzi fermi; quelli in giro le montano appena tornano in sede.",
+            "Ti segnala le gomme più convenienti e le più sicure per la stagione. Il negozio e l'elenco mezzo per mezzo sono sotto, a scomparsa."],
+  },
+  {
     id: "2026-11-29b", date: "29 novembre 2026", title: "🚑 Pannello «I tuoi mezzi» sistemato",
     items: ["Garage: nelle intestazioni delle sedi ora c'è solo il nome della sede, senza il nome dell'alleanza.",
             "Gli avvisi di tornei e sfide («Hai un incontro in corso», «Ti hanno sfidato») non coprono più la mappa: li trovi in cima al menu, con il pallino su Tornei e sfide.","Sul telefono il pannello dei mezzi a volte diventava tutto bianco o sfocato: ora si vede sempre bene, anche con tanti mezzi.",

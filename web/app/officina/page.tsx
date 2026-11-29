@@ -491,74 +491,149 @@ export default function Officina() {
             return { k: "ok", label: "A posto", icon: "✅", color: "#15803D", bg: "#DCFCE7" };
           };
           const all = land.map((v) => ({ v, s: st(v), h: health(v) }));
-          const cnt = (k: string) => all.filter((x) => x.s.k === k).length;
           const okSeason = (t: Tire) => (winter ? t.season !== "estiva" : t.season !== "invernale");
+          const good = tires.filter(okSeason);
+          const cheapest = [...good].sort((a, b) => b.life_km / b.price - a.life_km / a.price)[0];
+          const safest = [...good].sort((a, b) => b.grip - a.grip || b.life_km - a.life_km)[0];
+          const qt = tireById[pickTire["__quick"] ?? ""] ?? cheapest;
+          const qb = bulkBase["__quick"] ?? "";
+          const toDo = all.filter((x) => x.s.k !== "ok" && (!qb || x.v.base_id === qb));
+          const freeN = toDo.filter((x) => x.v.status === "disponibile").length;
+          const have = qt ? stock[qt.id] ?? 0 : 0;
+          const buyN = Math.max(0, toDo.length - have);
+          const cost = qt ? buyN * qt.price + Math.min(freeN, have + buyN) * 120 : 0;
+          const needBy = (bid: string) => all.filter((x) => x.s.k !== "ok" && x.v.base_id === bid).length;
+          async function quickChange() {
+            if (!qt || !toDo.length) return;
+            const where = qb ? bases.find((b) => b.id === qb)?.name ?? "sede" : "tutte le sedi";
+            if (!(await gameConfirm(`Cambio gomme · ${where}\n\n${qt.brand} ${qt.name} su ${toDo.length} mezzi.`
+              + `\n${buyN ? `Compro ${buyN} treni (${euro(buyN * qt.price)}), ` : ""}uso ${Math.min(have, toDo.length)} treni del magazzino.`
+              + `\n${freeN} mezzi fermi: montaggio subito (15 minuti).${toDo.length - freeN ? `\n${toDo.length - freeN} mezzi in giro: le montano da soli al rientro.` : ""}`
+              + `\n\nTotale circa ${euro(cost)}`))) return;
+            setBusy(true); setMsg(null);
+            let left = buyN;
+            while (left > 0) {
+              const n = Math.min(50, left);
+              const { error } = await supabase.rpc("buy_tires", { p_model: qt.id, p_sets: n });
+              if (error) { setBusy(false); setMsg({ ok: false, text: shopError(error.message) }); load(); return; }
+              left -= n;
+            }
+            let done = 0; let err = "";
+            const freeList = toDo.filter((x) => x.v.status === "disponibile");
+            for (const [k, x] of freeList.entries()) {
+              setProgress(`🛞 ${k + 1}/${freeList.length} · ${x.v.call_sign}`);
+              const { error } = await supabase.rpc("mount_tires", { p_vehicle: x.v.id, p_model: qt.id });
+              if (error) { err = shopError(error.message); if (/Soldi/.test(err)) break; } else done++;
+            }
+            const later = toDo.filter((x) => x.v.status !== "disponibile").map((x) => x.v.id);
+            if (later.length) await supabase.rpc("set_fix_on_return", { p_vehicles: later, p_on: true });
+            setBusy(false); setProgress(null);
+            setMsg({ ok: done > 0 || !err, text: `🛞 Gomme montate su ${done} mezzi.` + (later.length ? ` Altri ${later.length} le montano appena tornano in sede.` : "") + (err ? ` Problema: ${err}` : "") });
+            load();
+          }
+          const chip = (on: boolean): CSSProperties => ({ border: on ? "2px solid #1D4ED8" : "1px solid #CBD5E1", background: on ? "#EFF6FF" : "#fff",
+            color: "#13294B", borderRadius: 999, padding: "6px 12px", fontWeight: 800, fontSize: 13, cursor: "pointer", whiteSpace: "nowrap" });
           return (
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            {/* 1) situazione */}
-            <div style={box}>
-              <h3 style={{ margin: "0 0 4px", color: "#13294B" }}>🛞 Situazione gomme della flotta</h3>
-              <div style={{ fontSize: 13.5, color: "#475569", marginBottom: 10 }}>
-                {winter ? "❄️ Adesso è inverno: servono gomme invernali o 4 stagioni." : "☀️ Adesso è estate: vanno bene estive o 4 stagioni."}
+            {/* 1) cambio rapido */}
+            <div style={{ ...box, borderTop: "5px solid #1D4ED8" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                <h3 style={{ margin: 0, color: "#13294B", flex: 1 }}>🛞 Cambio gomme in un tocco</h3>
+                <span style={{ fontSize: 12.5, fontWeight: 800, borderRadius: 999, padding: "4px 10px", background: winter ? "#E0F2FE" : "#FFEDD5", color: winter ? "#0369A1" : "#EA580C" }}>
+                  {winter ? "❄️ Inverno: invernali o 4 stagioni" : "☀️ Estate: estive o 4 stagioni"}</span>
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 8 }}>
-                {[["✅", "A posto", cnt("ok"), "#15803D", "#DCFCE7"], ["⚠️", "Quasi finite", cnt("low"), "#B45309", "#FEF3C7"],
-                  [winter ? "❄️" : "☀️", "Fuori stagione", cnt("season"), "#B45309", "#FEF3C7"], ["❌", "Finite o senza", cnt("worn") + cnt("none"), "#B91C1C", "#FEE2E2"]].map(([i, l, n, c, bg]) => (
-                  <div key={l as string} style={{ background: bg as string, borderRadius: 12, padding: "10px 12px" }}>
-                    <div style={{ fontSize: 26, fontWeight: 900, color: c as string, lineHeight: 1 }}>{i} {n}</div>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: c as string, marginTop: 2 }}>{l}</div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0,1fr))", gap: 6, margin: "10px 0 12px" }}>
+                {[["✅", "A posto", all.filter((x) => x.s.k === "ok").length, "#15803D", "#DCFCE7"], ["⚠️", "Quasi finite", all.filter((x) => x.s.k === "low").length, "#B45309", "#FEF3C7"],
+                  [winter ? "❄️" : "☀️", "Stagione", all.filter((x) => x.s.k === "season").length, "#B45309", "#FEF3C7"], ["❌", "Finite", all.filter((x) => x.s.k === "worn" || x.s.k === "none").length, "#B91C1C", "#FEE2E2"]].map(([i, l, n, c, bg]) => (
+                  <div key={l as string} style={{ background: bg as string, borderRadius: 12, padding: "8px 6px", textAlign: "center" }}>
+                    <div style={{ fontSize: 20, fontWeight: 900, color: c as string, lineHeight: 1.1 }}>{n}</div>
+                    <div style={{ fontSize: 11.5, fontWeight: 700, color: c as string }}>{i} {l}</div>
                   </div>
                 ))}
               </div>
-              <div style={{ fontSize: 12.5, color: "#64748B", marginTop: 8 }}>{land.length} mezzi in tutto · {Object.values(stock).reduce((a, b) => a + b, 0)} treni in magazzino</div>
+
+              <div style={{ fontSize: 13, fontWeight: 800, color: "#475569", margin: "0 0 6px" }}>1 · Dove</div>
+              <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 4 }}>
+                <button style={chip(!qb)} onClick={() => setBulkBase((x) => ({ ...x, __quick: "" }))}>Tutte · {all.filter((x) => x.s.k !== "ok").length}</button>
+                {bases.filter((b) => land.some((v) => v.base_id === b.id)).map((b) => (
+                  <button key={b.id} style={chip(qb === b.id)} onClick={() => setBulkBase((x) => ({ ...x, __quick: b.id }))}>
+                    {b.is_headquarters ? "⭐" : "🏠"} {b.name} · {needBy(b.id) || "✅"}</button>
+                ))}
+              </div>
+
+              <div style={{ fontSize: 13, fontWeight: 800, color: "#475569", margin: "10px 0 6px" }}>2 · Quali gomme</div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 200px), 1fr))", gap: 8 }}>
+                {good.map((t) => {
+                  const on = qt?.id === t.id;
+                  return (
+                    <button key={t.id} onClick={() => setPickTire((p) => ({ ...p, __quick: t.id }))}
+                            style={{ textAlign: "left", cursor: "pointer", borderRadius: 14, padding: "9px 11px", background: on ? "#EFF6FF" : "#fff",
+                                     border: on ? "2px solid #1D4ED8" : "1px solid #E2E8F0", display: "flex", flexDirection: "column", gap: 2 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: 6 }}>
+                        <b style={{ color: "#13294B", fontSize: 14 }}>{SEASON[t.season].icon} {t.brand}</b>
+                        <b style={{ color: "#13294B", fontSize: 14 }}>{euro(t.price)}</b>
+                      </div>
+                      <div style={{ fontSize: 12.5, color: "#334155" }}>{t.name}</div>
+                      <div style={{ fontSize: 12, color: "#64748B" }}>⏱️ {kmFmt(t.life_km)} · {"★".repeat(t.grip)}<span style={{ color: "#CBD5E1" }}>{"★".repeat(5 - t.grip)}</span> · 📦 {stock[t.id] ?? 0}</div>
+                      {(t.id === cheapest?.id || t.id === safest?.id) && (
+                        <div style={{ fontSize: 11.5, fontWeight: 800, color: "#15803D" }}>{t.id === cheapest?.id ? "💰 Più conveniente " : ""}{t.id === safest?.id ? "🛡️ Più sicura" : ""}</div>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div style={{ marginTop: 12, background: "#F8FAFC", borderRadius: 14, padding: 12 }}>
+                {toDo.length === 0 ? (
+                  <div style={{ fontWeight: 800, color: "#15803D" }}>✅ Qui tutti i mezzi hanno le gomme a posto.</div>
+                ) : <>
+                  <div style={{ fontSize: 13.5, color: "#334155", lineHeight: 1.5 }}>
+                    <b>{toDo.length} mezzi</b> da cambiare{toDo.length - freeN ? ` (${toDo.length - freeN} in giro: al rientro)` : ""} ·
+                    {" "}{have ? `${Math.min(have, toDo.length)} treni dal magazzino` : "magazzino vuoto"}{buyN ? ` · compro ${buyN} treni` : ""}
+                  </div>
+                  <button disabled={busy || !qt || cost > org.funds} onClick={quickChange}
+                          style={{ ...btn, width: "100%", marginTop: 8, padding: "13px 14px", fontSize: 16, fontWeight: 800,
+                                   background: "linear-gradient(135deg,#16A34A,#15803D)", opacity: busy || !qt || cost > org.funds ? 0.45 : 1 }}>
+                    🛞 {buyN ? "Compra e monta" : "Monta"} · {euro(cost)}
+                  </button>
+                  {cost > org.funds && <div style={{ fontSize: 12.5, color: "#B91C1C", marginTop: 4 }}>Non hai abbastanza soldi: scegli una sede alla volta o gomme più economiche.</div>}
+                </>}
+              </div>
             </div>
 
             {/* 2) mezzo per mezzo, per sede */}
             <div style={box}>
-              <h3 style={{ margin: "0 0 8px", color: "#13294B" }}>🚑 Cosa monta ogni mezzo</h3>
-              {bases.map((b) => {
+              <button onClick={() => setOpen((o) => ({ ...o, __tv: !o.__tv }))}
+                      style={{ display: "flex", width: "100%", border: "none", background: "none", cursor: "pointer", padding: 0, alignItems: "center" }}>
+                <h3 style={{ margin: 0, color: "#13294B", flex: 1, textAlign: "left" }}>🚑 Mezzo per mezzo</h3><span>{open.__tv ? "▲" : "▼"}</span>
+              </button>
+              {open.__tv && bases.map((b) => {
                 const list = all.filter((x) => x.v.base_id === b.id);
                 if (!list.length) return null;
                 const okN = list.filter((x) => x.s.k === "ok").length;
-                const key = "__tb_" + b.id; const isOpen = open[key] ?? okN < list.length;
+                const key = "__tb_" + b.id; const isOpen = open[key] ?? false;
                 return (
-                  <div key={b.id} style={{ border: "1px solid #E2E8F0", borderRadius: 12, marginBottom: 8, overflow: "hidden" }}>
+                  <div key={b.id} style={{ border: "1px solid #E2E8F0", borderRadius: 12, marginTop: 8, overflow: "hidden" }}>
                     <button onClick={() => setOpen((o) => ({ ...o, [key]: !isOpen }))}
                             style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", border: "none", cursor: "pointer", textAlign: "left",
                                      background: "#EEF3F8", padding: "10px 12px", color: "#13294B" }}>
-                      <span style={{ flex: 1, fontWeight: 800 }}>{b.is_headquarters ? "⭐" : "🏠"} {b.name}</span>
+                      <span style={{ flex: 1, minWidth: 0, fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{b.is_headquarters ? "⭐" : "🏠"} {b.name}</span>
                       <span style={{ fontWeight: 800, fontSize: 13, borderRadius: 999, padding: "2px 10px", background: okN === list.length ? "#DCFCE7" : "#FEF3C7",
-                                     color: okN === list.length ? "#15803D" : "#B45309" }}>{okN === list.length ? "✅ tutti a posto" : `${okN}/${list.length} a posto`}</span>
+                                     color: okN === list.length ? "#15803D" : "#B45309", whiteSpace: "nowrap" }}>{okN === list.length ? "✅ tutti" : `${okN}/${list.length} a posto`}</span>
                       <span>{isOpen ? "▲" : "▼"}</span>
                     </button>
                     {isOpen && list.map(({ v, s: ss, h }) => (
-                      <div key={v.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", borderTop: "1px solid #F1F5F9", flexWrap: "wrap" }}>
-                        <div style={{ minWidth: 110, fontWeight: 800, color: "#13294B" }}>{v.call_sign}</div>
-                        <div style={{ flex: 1, minWidth: 160 }}>
-                          {h.t ? <>
-                            <div style={{ fontSize: 13.5, fontWeight: 700 }}>{SEASON[h.t.season].icon} {h.t.brand} {h.t.name}</div>
-                            <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 3 }}>
-                              <div style={{ flex: 1, maxWidth: 160, height: 7, background: "#E2E8F0", borderRadius: 999, overflow: "hidden" }}>
-                                <div style={{ width: `${Math.min(100, h.tr * 100)}%`, height: "100%", background: lifeColor(h.tr) }} />
-                              </div>
-                              <span style={{ fontSize: 11.5, color: "#64748B" }}>consumate {Math.min(100, Math.round(h.tr * 100))}%</span>
-                            </div>
-                          </> : <div style={{ fontSize: 13.5, color: "#B91C1C", fontWeight: 700 }}>Nessuna gomma montata</div>}
+                      <div key={v.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 12px", borderTop: "1px solid #F1F5F9", flexWrap: "wrap" }}>
+                        <div style={{ flex: 1, minWidth: 150 }}>
+                          <div style={{ fontWeight: 800, color: "#13294B" }}>{v.call_sign}</div>
+                          <div style={{ fontSize: 12.5, color: "#475569" }}>{h.t ? `${SEASON[h.t.season].icon} ${h.t.brand} ${h.t.name} · ${Math.min(100, Math.round(h.tr * 100))}% consumate` : "Nessuna gomma"}</div>
                         </div>
-                        <span style={{ fontSize: 12.5, fontWeight: 800, borderRadius: 999, padding: "3px 10px", background: ss.bg, color: ss.color, whiteSpace: "nowrap" }}>{ss.icon} {ss.label}</span>
-                        {ss.k !== "ok" && (
-                          <span style={{ display: "flex", gap: 4 }}>
-                            <select value={pickTire[v.id] ?? ""} onChange={(e) => setPickTire((p) => ({ ...p, [v.id]: e.target.value }))}
-                                    style={{ fontSize: 12.5, padding: "4px 6px", borderRadius: 8, maxWidth: 170 }}>
-                              <option value="">Scegli dal magazzino…</option>
-                              {tires.filter((t) => (stock[t.id] ?? 0) > 0).map((t) => (
-                                <option key={t.id} value={t.id}>{SEASON[t.season].icon} {t.brand} {t.name} ({stock[t.id]}){okSeason(t) ? "" : " ⚠️ stagione"}</option>
-                              ))}
-                            </select>
-                            <button disabled={busy || v.status !== "disponibile" || !pickTire[v.id]}
-                                    onClick={() => call("mount_tires", { p_vehicle: v.id, p_model: pickTire[v.id] }, `🛞 Cambio gomme su ${v.call_sign} (15 minuti).`)}
-                                    style={{ ...small, opacity: busy || v.status !== "disponibile" || !pickTire[v.id] ? 0.4 : 1 }}>Monta</button>
-                          </span>
+                        <span style={{ fontSize: 12, fontWeight: 800, borderRadius: 999, padding: "3px 9px", background: ss.bg, color: ss.color, whiteSpace: "nowrap" }}>{ss.icon} {ss.label}</span>
+                        {ss.k !== "ok" && qt && (
+                          <button disabled={busy || v.status !== "disponibile" || !(stock[qt.id] ?? 0)}
+                                  onClick={() => call("mount_tires", { p_vehicle: v.id, p_model: qt.id }, `🛞 Cambio gomme su ${v.call_sign} (15 minuti).`)}
+                                  style={{ ...small, opacity: busy || v.status !== "disponibile" || !(stock[qt.id] ?? 0) ? 0.4 : 1 }}>
+                            {v.status !== "disponibile" ? "In giro" : `Monta ${qt.brand}`}</button>
                         )}
                       </div>
                     ))}
@@ -567,80 +642,32 @@ export default function Officina() {
               })}
             </div>
 
-            {/* 3) negozio */}
-            {(Object.keys(SEASON) as Tire["season"][]).map((sea) => (
-              <div key={sea} style={{ ...box, borderTop: `5px solid ${SEASON[sea].color}` }}>
-                <h3 style={{ margin: "0 0 2px", color: SEASON[sea].color }}>{SEASON[sea].icon} Gomme {SEASON[sea].label.toLowerCase()}</h3>
-                <div style={{ fontSize: 12.5, color: "#64748B", marginBottom: 10 }}>
-                  {sea === "4stagioni" ? "Vanno bene tutto l'anno." : sea === "invernale" ? "Obbligatorie d'inverno, d'estate si consumano." : "Solo per l'estate."}
-                  {(winter ? sea !== "estiva" : sea !== "invernale") && <b style={{ color: "#15803D" }}> ✓ Adatte adesso</b>}
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 10 }}>
-                  {tires.filter((t) => t.season === sea).map((t) => {
-                    const q = qty[t.id] ?? 1;
-                    const on = land.filter((v) => v.tire_model_id === t.id);
-                    const bb = bulkBase[t.id] ?? ""; const i = bulkInfo(t.id, bb);
-                    const showList = open["__tl_" + t.id];
-                    return (
-                      <div key={t.id} style={{ border: "1px solid #E2E8F0", borderRadius: 12, padding: 12, display: "flex", flexDirection: "column", gap: 6 }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                          <div>
-                            <div style={{ fontWeight: 900, fontSize: 15.5, color: "#13294B" }}>{t.brand}</div>
-                            <div style={{ fontSize: 13 }}>{t.name}</div>
-                          </div>
-                          <div style={{ textAlign: "right" }}>
-                            <div style={{ fontWeight: 900, fontSize: 17, color: "#13294B" }}>{euro(t.price)}</div>
-                            <div style={{ fontSize: 11, color: "#64748B" }}>a treno (4 gomme)</div>
-                          </div>
-                        </div>
-                        <div style={{ display: "flex", gap: 10, fontSize: 12.5, color: "#334155", flexWrap: "wrap" }}>
-                          <span>⏱️ dura {kmFmt(t.life_km)}</span><span title="Aderenza">🛣️ {"★".repeat(t.grip)}<span style={{ color: "#CBD5E1" }}>{"★".repeat(5 - t.grip)}</span></span>
-                        </div>
-                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                          <span style={{ fontSize: 12.5, fontWeight: 800, borderRadius: 999, padding: "3px 10px", background: "#EEF3F8", color: "#13294B" }}>📦 {stock[t.id] ?? 0} in magazzino</span>
-                          <button onClick={() => setOpen((o) => ({ ...o, ["__tl_" + t.id]: !showList }))} disabled={!on.length}
-                                  style={{ fontSize: 12.5, fontWeight: 800, borderRadius: 999, padding: "3px 10px", border: "none", cursor: on.length ? "pointer" : "default",
-                                           background: on.length ? "#DCFCE7" : "#F1F5F9", color: on.length ? "#15803D" : "#94A3B8" }}>
-                            🚑 montate su {on.length} {on.length === 1 ? "mezzo" : "mezzi"}{on.length ? (showList ? " ▲" : " ▼") : ""}
-                          </button>
-                        </div>
-                        {showList && on.length > 0 && (
-                          <div style={{ fontSize: 12.5, background: "#F8FAFC", borderRadius: 8, padding: "6px 8px", lineHeight: 1.6 }}>
-                            {on.map((v) => { const ss = st(v); return <div key={v.id}>{ss.icon} <b>{v.call_sign}</b> · {bases.find((b) => b.id === v.base_id)?.name ?? ""}</div>; })}
-                          </div>
-                        )}
-                        <div style={{ background: "#F8FAFC", borderRadius: 10, padding: 8 }}>
-                          <div style={{ fontSize: 12, fontWeight: 800, color: "#13294B", marginBottom: 4 }}>Montale ai mezzi che non le hanno</div>
-                          <select value={bb} onChange={(e) => setBulkBase((x) => ({ ...x, [t.id]: e.target.value }))}
-                                  style={{ width: "100%", fontSize: 13, padding: "5px 6px", borderRadius: 8 }}>
-                            <option value="">Tutte le sedi</option>
-                            {bases.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                          </select>
-                          <div style={{ fontSize: 12.5, fontWeight: 700, color: i.need === 0 ? "#15803D" : i.missing ? "#B45309" : "#15803D", marginTop: 4 }}>
-                            {i.need === 0 ? "✅ Ce l'hanno già tutti" : `Mancano a ${i.need} mezzi · ${i.missing ? `ti servono altri ${i.missing} treni` : "hai abbastanza treni ✓"}`}
-                          </div>
-                          {i.need > 0 && (
-                            <button disabled={busy || !i.have || !i.free} onClick={() => bulkMount(t.id, bb)}
-                                    style={{ ...small, width: "100%", marginTop: 4, padding: "7px 10px", opacity: busy || !i.have || !i.free ? 0.4 : 1 }}>🔧 Monta a tutti ({Math.min(i.free, i.have)})</button>
-                          )}
-                        </div>
-                        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                          <button onClick={() => setQty((x) => ({ ...x, [t.id]: Math.max(1, q - 1) }))} style={{ ...small, width: 34, height: 34, padding: 0, fontSize: 18, background: "#E2E8F0", color: "#13294B" }}>−</button>
-                          <div style={{ minWidth: 36, textAlign: "center", fontWeight: 900, fontSize: 17 }}>{q}</div>
-                          <button onClick={() => setQty((x) => ({ ...x, [t.id]: Math.min(50, q + 1) }))} style={{ ...small, width: 34, height: 34, padding: 0, fontSize: 18, background: "#E2E8F0", color: "#13294B" }}>+</button>
-                          {i.missing > 0 && <button onClick={() => setQty((x) => ({ ...x, [t.id]: Math.min(50, i.missing) }))} style={{ ...small, background: "#64748B" }}>= {Math.min(50, i.missing)} che mancano</button>}
-                        </div>
-                        <button disabled={busy || t.price * q > org.funds}
-                                onClick={() => call("buy_tires", { p_model: t.id, p_sets: q }, `🛞 ${q} treni ${t.brand} ${t.name} in magazzino.`)}
-                                style={{ ...btn, padding: "10px 12px", fontSize: 14.5, background: SEASON[sea].color, opacity: busy || t.price * q > org.funds ? 0.4 : 1 }}>
-                          🛒 Compra {q} {q === 1 ? "treno" : "treni"} · {euro(t.price * q)}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+            {/* 3) negozio: compra per il magazzino */}
+            <div style={box}>
+              <button onClick={() => setOpen((o) => ({ ...o, __ts: !o.__ts }))}
+                      style={{ display: "flex", width: "100%", border: "none", background: "none", cursor: "pointer", padding: 0, alignItems: "center" }}>
+                <h3 style={{ margin: 0, color: "#13294B", flex: 1, textAlign: "left" }}>🛒 Compra per il magazzino · 📦 {Object.values(stock).reduce((a, b) => a + b, 0)} treni</h3><span>{open.__ts ? "▲" : "▼"}</span>
+              </button>
+              {open.__ts && tires.map((t) => {
+                const q = qty[t.id] ?? 1;
+                return (
+                  <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 0", borderTop: "1px solid #F1F5F9", flexWrap: "wrap" }}>
+                    <div style={{ flex: 1, minWidth: 150 }}>
+                      <div style={{ fontWeight: 800, color: "#13294B" }}>{SEASON[t.season].icon} {t.brand} <span style={{ fontWeight: 500 }}>{t.name}</span>{!okSeason(t) && <span style={{ fontSize: 11.5, color: "#B45309" }}> · non di stagione</span>}</div>
+                      <div style={{ fontSize: 12, color: "#64748B" }}>{euro(t.price)} · ⏱️ {kmFmt(t.life_km)} · {"★".repeat(t.grip)} · 📦 {stock[t.id] ?? 0}</div>
+                    </div>
+                    <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+                      <button onClick={() => setQty((x) => ({ ...x, [t.id]: Math.max(1, q - 1) }))} style={{ ...small, width: 30, height: 30, padding: 0, fontSize: 16, background: "#E2E8F0", color: "#13294B" }}>−</button>
+                      <b style={{ minWidth: 26, textAlign: "center" }}>{q}</b>
+                      <button onClick={() => setQty((x) => ({ ...x, [t.id]: Math.min(50, q + 1) }))} style={{ ...small, width: 30, height: 30, padding: 0, fontSize: 16, background: "#E2E8F0", color: "#13294B" }}>+</button>
+                      <button disabled={busy || t.price * q > org.funds}
+                              onClick={() => call("buy_tires", { p_model: t.id, p_sets: q }, `🛞 ${q} treni ${t.brand} ${t.name} in magazzino.`)}
+                              style={{ ...small, padding: "7px 10px", background: SEASON[t.season].color, opacity: busy || t.price * q > org.funds ? 0.4 : 1 }}>🛒 {euro(t.price * q)}</button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
             <div style={{ fontSize: 12, color: "#666" }}>Prezzi per treno da 4 gomme. Il montaggio costa 120 € e il mezzo resta in officina 15 minuti.</div>
           </div>
           );
