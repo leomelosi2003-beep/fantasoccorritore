@@ -48,7 +48,7 @@ ${L} .fs-chat-btn { background: linear-gradient(135deg, #3B82F6, #1E3A8A) !impor
 ${L} .fs-fuel-bar { background: #E7EDF5 !important; height: 8px !important; }
 ${L} .fs-stats-pop, ${L} .fs-fleet-list, ${L} .fs-legend-box, ${L} .fs-chat {
   border-radius: 22px !important; box-shadow: var(--m-shadow-lg) !important; border: 1px solid var(--m-line) !important;
-  background: rgba(255,255,255,.96) !important; backdrop-filter: blur(16px); }
+  background: #fff !important; backdrop-filter: none !important; }
 ${L} .fs-stats-head, ${L} .fs-fleet-head { background: linear-gradient(135deg, #2563EB, #13294B) !important; border-bottom: none !important; }
 ${L} .fs-stat-btn { border-radius: 12px !important; background: #EEF3FA !important; }
 ${L} .fs-note { border-radius: 18px !important; background: linear-gradient(135deg, #FF8A3D, #E11D48) !important; }
@@ -546,7 +546,7 @@ html body .fs-fleet .fs-fleet-ico { padding: 0 !important; background: transpare
   border: 1px solid rgba(255,255,255,.12); box-shadow: 0 18px 40px rgba(15,23,42,.4) !important; animation: fsToast .35s cubic-bezier(.2,1.3,.4,1) both; }
 @keyframes fsToast { from { opacity: 0; transform: translate(-50%, 16px) scale(.95) } to { opacity: 1; transform: translate(-50%, 0) } }
 .fs-note { border-radius: 18px !important; background: linear-gradient(135deg, #FB923C, #E11D48) !important; border: 1px solid rgba(255,255,255,.25);
-  backdrop-filter: blur(8px); }
+  }
 ${D} .fs-toast { background: rgba(23,35,61,.95) !important; }
 
 
@@ -658,6 +658,12 @@ ${D} .fs-buse button:not(.on) { background: #111A2E !important; border-color: rg
 /* nessuna pagina più larga dello schermo: niente scorrimento di lato */
 html, body { overflow-x: hidden; }
 main { overflow-x: clip; max-width: 100vw; }
+
+/* pannelli grandi sopra la mappa (mezzi, statistiche, legenda, chat): niente sfocatura dietro, sul telefono faceva diventare
+   il pannello tutto bianco o sfocato mentre la mappa si muoveva. Sfondo pieno e disegno isolato dal resto della mappa. */
+.fs-stats-pop, .fs-fleet-list, .fs-legend-box, .fs-chat { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; contain: paint; transform: translateZ(0); }
+.fs-fleet-list img { content-visibility: auto; }
+.fs-fleet-list > div:not(.fs-fleet-head) { content-visibility: auto; contain-intrinsic-size: auto 64px; }
 
 /* niente animazioni per chi le ha tolte dal telefono o usa la modalità leggera */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
