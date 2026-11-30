@@ -7,6 +7,7 @@ export const NOVITA: Novita[] = [
     id: "2026-11-30a", date: "30 novembre 2026", title: "🏝️ Niente più servizi in mare",
     items: ["I servizi di terra nascono solo sulla terraferma, anche nelle zone lontane dalla Toscana (Sardegna, Sicilia, Liguria...).",
             "Quelli che erano finiti in acqua sono stati spostati sulla terra più vicina.",
+            "Anche le sedi fuori dall'Italia, in tutta Europa, ricevono servizi entro 20 km.",
             "Campionato: promozioni e retrocessioni della settimana fatte."],
   },
   {
