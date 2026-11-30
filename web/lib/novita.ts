@@ -4,6 +4,12 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 
 export const NOVITA: Novita[] = [
   {
+    id: "2026-11-30b", date: "30 novembre 2026", title: "🏥 Ospedali anche per le sedi nuove",
+    items: ["Quando nasce una sede in una zona senza ospedali (anche all'estero), il gioco aggiunge da solo i pronto soccorso della zona entro mezz'ora.",
+            "Barcellona ora ha i suoi ospedali: niente più viaggi fino ad Alghero.",
+            "Meno servizi: ogni sede ne riceve in base a quante sedi ci sono nella sua zona."],
+  },
+  {
     id: "2026-11-30a", date: "30 novembre 2026", title: "🏝️ Niente più servizi in mare",
     items: ["I servizi di terra nascono solo sulla terraferma, anche nelle zone lontane dalla Toscana (Sardegna, Sicilia, Liguria...).",
             "Quelli che erano finiti in acqua sono stati spostati sulla terra più vicina.",
