@@ -1,0 +1,42 @@
+name: ospedali
+on:
+  workflow_dispatch:
+  schedule: [{ cron: "*/20 * * * *" }]
+permissions:
+  contents: write
+concurrency: ospedali
+jobs:
+  ospedali:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scarica i pronto soccorso per le zone senza ospedale
+        run: |
+          req=$(curl -sf -m 30 https://fantaserver.tail9a3baf.ts.net/api/ospedali-richieste || echo '[]')
+          echo "zone: $req"
+          [ "$(echo "$req" | jq 'length')" = "0" ] && exit 0
+          vals=""; zones=""
+          for z in $(echo "$req" | jq -c '.[]'); do
+            lat=$(echo $z | jq .lat); lng=$(echo $z | jq .lng)
+            zones="$zones${zones:+,}($lat, $lng)"
+            for filt in '["amenity"="hospital"]["emergency"="yes"]' '["amenity"="hospital"]'; do
+              json=$(curl -s -m 90 -A "FantaSoccorritore/1.0" --data-urlencode "data=[out:json][timeout:60];nwr${filt}(around:50000,${lat},${lng});out center tags 40;" https://overpass-api.de/api/interpreter)
+              v=$(printf '%s' "$json" | jq -r '.elements[]? | . as $e | ($e.tags.name // $e.tags["name:it"] // $e.tags["name:en"] // "") as $n
+                   | ($e.tags["addr:city"] // "") as $c | ($e.lat // $e.center.lat) as $la | ($e.lon // $e.center.lon) as $lo
+                   | select($n != "" and $la != null)
+                   | [ (if $c != "" and ($n | contains($c) | not) then $n + " (" + $c + ")" else $n end), ($lo|tostring), ($la|tostring) ] | @tsv' \
+                | awk -F'\t' '{ gsub(/'"'"'/, "'"''"'", $1); printf "%s('"'"'%s'"'"', st_setsrid(st_makepoint(%s, %s), 4326)::geography)", (NR>1?",":""), $1, $2, $3 }')
+              echo "zona $lat,$lng: $(printf '%s' "$json" | jq '.elements|length' 2>/dev/null) trovati"
+              if [ -n "$v" ]; then vals="$vals${vals:+,}$v"; break; fi
+              sleep 5
+            done
+          done
+          f=server/sql-auto/h$(date -u +%Y%m%d%H%M)_ospedali.sql
+          {
+            echo "-- ospedali scaricati da OpenStreetMap per le sedi nuove senza ospedale vicino"
+            [ -n "$vals" ] && echo "insert into hospitals (name, location, capabilities, region) select v.n, v.g, '{ps,cardio,pediatria,dialisi}', 'Estero' from (values $vals) v(n, g) where not exists (select 1 from hospitals h where st_dwithin(h.location, v.g, 300)) on conflict (name) do nothing;"
+            echo "insert into hospital_sync (base_id, found) select b.id, (select count(*) from hospitals h where st_dwithin(h.location, b.location, 40000)) from bases b, (values $zones) z(lat, lng) where st_dwithin(b.location, st_setsrid(st_makepoint(z.lng, z.lat), 4326)::geography, 15000) on conflict (base_id) do update set at = now(), found = excluded.found;"
+            echo "do \$\$ begin raise notice 'ESITO ospedali esteri: %, sedi ancora senza ospedale entro 40 km: %', (select count(*) from hospitals where region = 'Estero'), (select count(*) from bases b where not exists (select 1 from hospitals h where st_dwithin(h.location, b.location, 40000))); end \$\$;"
+          } > $f
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add $f && git commit -qm "Ospedali per le sedi nuove" && git pull --rebase -q && git push -q
