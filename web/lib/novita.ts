@@ -4,6 +4,12 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 
 export const NOVITA: Novita[] = [
   {
+    id: "2026-11-30a", date: "30 novembre 2026", title: "🏝️ Niente più servizi in mare",
+    items: ["I servizi di terra nascono solo sulla terraferma, anche nelle zone lontane dalla Toscana (Sardegna, Sicilia, Liguria...).",
+            "Quelli che erano finiti in acqua sono stati spostati sulla terra più vicina.",
+            "Campionato: promozioni e retrocessioni della settimana fatte."],
+  },
+  {
     id: "2026-11-29c", date: "29 novembre 2026", title: "🛞 Gommista più semplice",
     items: ["In Officina › Gomme c'è il «Cambio gomme in un tocco»: scegli la sede (o tutte), scegli le gomme e premi un solo tasto.",
             "Compra da solo i treni che mancano e li monta ai mezzi fermi; quelli in giro le montano appena tornano in sede.",
