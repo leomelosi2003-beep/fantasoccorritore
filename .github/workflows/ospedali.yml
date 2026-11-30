@@ -35,7 +35,7 @@ jobs:
           {
             echo "-- ospedali scaricati da OpenStreetMap per le sedi nuove senza ospedale vicino"
             [ -n "$vals" ] && echo "insert into hospitals (name, location, capabilities, region) select v.n, v.g, '{ps,cardio,pediatria,dialisi}', 'Estero' from (values $vals) v(n, g) where not exists (select 1 from hospitals h where st_dwithin(h.location, v.g, 300)) on conflict (name) do nothing;"
-            echo "insert into hospital_sync (base_id, found) select b.id, (select count(*) from hospitals h where st_dwithin(h.location, b.location, 40000)) from bases b, (values $zones) z(lat, lng) where st_dwithin(b.location, st_setsrid(st_makepoint(z.lng, z.lat), 4326)::geography, 15000) on conflict (base_id) do update set at = now(), found = excluded.found;"
+            echo "insert into hospital_sync (base_id, found) select b.id, (select count(*) from hospitals h where st_dwithin(h.location, b.location, 40000)) from bases b where exists (select 1 from (values $zones) z(lat, lng) where st_dwithin(b.location, st_setsrid(st_makepoint(z.lng, z.lat), 4326)::geography, 15000)) on conflict (base_id) do update set at = now(), found = excluded.found;"
             echo "do \$\$ begin raise notice 'ESITO ospedali esteri: %, sedi ancora senza ospedale entro 40 km: %', (select count(*) from hospitals where region = 'Estero'), (select count(*) from bases b where not exists (select 1 from hospitals h where st_dwithin(h.location, b.location, 40000))); end \$\$;"
           } > $f
           git config user.name "github-actions"; git config user.email "actions@github.com"
