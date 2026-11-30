@@ -20,7 +20,8 @@ while read -r id lat lng; do
   found=0
   for filt in '["amenity"="hospital"]["emergency"="yes"]' '["amenity"="hospital"]'; do
     for r in 40000 80000; do
-      json=$(curl -s -m 90 --data-urlencode "data=[out:json][timeout:60];nwr${filt}(around:${r},${lat},${lng});out center tags 40;" https://overpass-api.de/api/interpreter)
+      json=$(curl -sS -m 90 -A "FantaSoccorritore/1.0 (gioco)" --data-urlencode "data=[out:json][timeout:60];nwr${filt}(around:${r},${lat},${lng});out center tags 40;" https://overpass-api.de/api/interpreter 2>/tmp/osp.curl || curl -sS -m 90 -A "FantaSoccorritore/1.0 (gioco)" --data-urlencode "data=[out:json][timeout:60];nwr${filt}(around:${r},${lat},${lng});out center tags 40;" https://overpass.kumi.systems/api/interpreter 2>>/tmp/osp.curl)
+      [ -s /tmp/osp.curl ] && log "curl: $(head -c 200 /tmp/osp.curl)"
       log "overpass r=$r: $(printf '%s' "$json" | head -c 120 | tr '\n' ' ') ($(printf '%s' "$json" | jq '.elements|length' 2>/dev/null) elementi)"
       ins=$(printf '%s' "$json" | jq -r '.elements[]? | . as $e | ($e.tags.name // $e.tags["name:it"] // $e.tags["name:en"] // "") as $n
                  | ($e.tags["addr:city"] // "") as $c | ($e.lat // $e.center.lat) as $la | ($e.lon // $e.center.lon) as $lo
