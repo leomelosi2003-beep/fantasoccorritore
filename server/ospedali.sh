@@ -21,6 +21,7 @@ while read -r id lat lng; do
   for filt in '["amenity"="hospital"]["emergency"="yes"]' '["amenity"="hospital"]'; do
     for r in 40000 80000; do
       json=$(curl -s -m 90 --data-urlencode "data=[out:json][timeout:60];nwr${filt}(around:${r},${lat},${lng});out center tags 40;" https://overpass-api.de/api/interpreter)
+      log "overpass r=$r: $(printf '%s' "$json" | head -c 120 | tr '\n' ' ') ($(printf '%s' "$json" | jq '.elements|length' 2>/dev/null) elementi)"
       ins=$(printf '%s' "$json" | jq -r '.elements[]? | . as $e | ($e.tags.name // $e.tags["name:it"] // $e.tags["name:en"] // "") as $n
                  | ($e.tags["addr:city"] // "") as $c | ($e.lat // $e.center.lat) as $la | ($e.lon // $e.center.lon) as $lo
                  | select($n != "" and $la != null)
@@ -29,7 +30,8 @@ while read -r id lat lng; do
       if [ -n "$ins" ]; then
         n=$(q -c "with i as (insert into hospitals (name, location, capabilities, region) select v.n, v.g, '{ps,cardio,pediatria,dialisi}', 'Estero'
                     from (values $ins) v(n, g) where not exists (select 1 from hospitals h where st_dwithin(h.location, v.g, 300))
-                   on conflict (name) do nothing returning 1) select count(*) from i" 2>>$LOG | tail -1)
+                   on conflict (name) do nothing returning 1) select count(*) from i" 2>/tmp/osp.err | tail -1)
+        [ -s /tmp/osp.err ] && log "errore inserimento: $(head -c 300 /tmp/osp.err)"
         found=$((found + ${n:-0}))
         [ "${n:-0}" -gt 0 ] && break 2
       fi
