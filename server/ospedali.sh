@@ -2,15 +2,17 @@
 # Ospedali per le sedi nuove: se una sede non ha un ospedale entro 40 km, li scarica da OpenStreetMap (pronto soccorso della zona).
 # Chiamato dal guardiano ogni 2 minuti; ogni sede si controlla una volta sola (tabella hospital_sync).
 BASE=/opt/fantasoccorritore; LOG=$BASE/gioco.log
-log() { echo "$(date '+%F %T') $*" >> $LOG; }
+log() { echo "$(date '+%F %T') $*" >> $LOG; echo "$(date -Is) $*" >> $BASE/ospedali.txt; tail -n 30 $BASE/ospedali.txt > $BASE/ospedali.tmp && mv $BASE/ospedali.tmp $BASE/ospedali.txt
+  jq -n --arg out "$(cat $BASE/ospedali.txt)" --arg at "$(date -Is)" '{file:"zz_ospedali.mostra.log", rc:0, out:$out, at:$at}' > $BASE/sql-status/zz_ospedali.mostra.log.json; }
 q() { docker exec -i supabase-db psql -U postgres -d postgres -X -A -t -v ON_ERROR_STOP=1 "$@"; }
 
 q -c "create table if not exists public.hospital_sync (base_id uuid primary key, at timestamptz not null default now(), found int not null default 0);
-      alter table public.hospital_sync enable row level security;" >/dev/null 2>&1
+      alter table public.hospital_sync enable row level security;" >/dev/null 2>/tmp/osp.err || log "errore tabella: $(head -c 300 /tmp/osp.err)"
 
 rows=$(q -c "select b.id || ' ' || round(st_y(b.location::geometry)::numeric, 5) || ' ' || round(st_x(b.location::geometry)::numeric, 5)
                from bases b where not exists (select 1 from hospital_sync s where s.base_id = b.id)
-                and not exists (select 1 from hospitals h where st_dwithin(h.location, b.location, 40000)) limit 3" 2>/dev/null)
+                and not exists (select 1 from hospitals h where st_dwithin(h.location, b.location, 40000)) limit 3" 2>/tmp/osp.err) || log "errore lettura sedi: $(head -c 300 /tmp/osp.err)"
+log "sedi da controllare: $(printf '%s' "$rows" | grep -c .)"
 [ -z "$rows" ] && exit 0
 
 while read -r id lat lng; do
