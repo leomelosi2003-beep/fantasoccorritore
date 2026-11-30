@@ -38,6 +38,9 @@ for f in $(ls $SQLDIR/*.sql 2>/dev/null | sort); do
      '{file:$n, rc:$rc, out:$out, at:$at}' > $BASE/sql-status/$n.json
 done
 
+# ospedali da OpenStreetMap per le sedi nuove senza ospedale vicino
+timeout 600 bash $REPO/server/ospedali.sh || true
+
 if ! curl -sf -m 20 http://localhost:3000/api/version >/dev/null; then
   sleep 20; curl -sf -m 20 http://localhost:3000/api/version >/dev/null || { log "Sito fermo, lo riavvio"; systemctl restart fs-web; }
 fi
