@@ -4,6 +4,11 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 
 export const NOVITA: Novita[] = [
   {
+    id: "2026-12-01d", date: "1 dicembre 2026", title: "⚔️ Tornei: sorteggio libero",
+    items: ["Niente più teste di serie: gli scontri del primo turno sono sorteggiati, quindi i più forti possono sfidarsi anche subito.",
+            "Il tabellone resta visibile prima dell'inizio e non cambia."],
+  },
+  {
     id: "2026-12-01c", date: "1 dicembre 2026", title: "🌊 Servizi in mare dove hai le barche",
     items: ["Ogni zona dove c'è una sede con barche ora riceve i suoi servizi in mare: Sicilia, Sardegna, Roma, Napoli, Venezia, Liguria…",
             "Dove non c'era un porto vicino è stato creato un approdo sulla costa: lì la barca lascia il paziente all'ambulanza.",
