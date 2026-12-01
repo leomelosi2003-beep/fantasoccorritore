@@ -770,9 +770,9 @@ export default function Garage() {
             </>)}
 
             {wiz === 5 && (<>
-              <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 12 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", marginBottom: 12, minWidth: 0 }}>
                 {model && <ModelImage name={model.name} url={livery(model.image_url, org.type)} stripe={stripe} />}
-                <div style={{ fontSize: 14, lineHeight: 1.6 }}>
+                <div style={{ fontSize: 14, lineHeight: 1.6, minWidth: 0, flex: "1 1 180px" }}>
                   <div><strong>{T.icon} {model?.name}</strong> · {euro(model?.base_cost ?? 0)}</div>
                   <div>🔧 {builder?.name} · {euro(builder?.cost ?? 0)}</div>
                   {!noKit && <div>🧰 Presidi {activeKit && !customKit ? `«${activeKit.label}»` : "personalizzati"} · {euro(total - (model?.base_cost ?? 0) - (builder?.cost ?? 0))}</div>}
@@ -805,17 +805,17 @@ export default function Garage() {
                     const free = Math.max(0, (b.vehicle_capacity ?? 0) - used);
                     const set = (x: number) => setSplit((sp) => ({ ...sp, [b.id]: Math.max(0, Math.min(x, 20 - (qty - n))) }));
                     return (
-                      <div key={b.id} onClick={() => { if (!n) set(1); }} style={{ cursor: n ? "default" : "pointer", display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", borderRadius: 12,
+                      <div key={b.id} onClick={() => { if (!n) set(1); }} style={{ cursor: n ? "default" : "pointer", display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", alignItems: "center", gap: 8, padding: "8px 8px 8px 10px", borderRadius: 12, boxSizing: "border-box", width: "100%",
                                                border: n ? "2px solid #16A34A" : "1px solid #E2E8F0", background: n ? "#F0FDF4" : "#fff" }}>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{b.is_headquarters ? "⭐" : "🏠"} {b.name}</div>
                           <div style={{ fontSize: 12, color: n > free && !(model?.boat) ? "#DC2626" : "#64748B" }}>
                             {model?.boat ? "le barche non occupano posti" : `posti liberi: ${free}${n > free ? " · non bastano!" : ""}`}</div>
                         </div>
-                        <button onClick={(e) => { e.stopPropagation(); set(n - 1); }} disabled={!n} style={{ ...btn, width: 34, height: 34, padding: 0, background: "#E2E8F0", color: "#111", opacity: n ? 1 : .4 }}>−</button>
-                        <b style={{ minWidth: 22, textAlign: "center", fontSize: 17 }}>{n}</b>
+                        <div className="fs-stepper"><button className="fs-step-btn" onClick={(e) => { e.stopPropagation(); set(n - 1); }} disabled={!n} style={{ background: "#E2E8F0", color: "#111", opacity: n ? 1 : .4 }}>−</button>
+                        <b style={{ minWidth: 20, textAlign: "center", fontSize: 17 }}>{n}</b>
                         <button onClick={(e) => { e.stopPropagation(); set(n + 1); }} disabled={Object.values(split).reduce((x, y) => x + y, 0) >= 20}
-                                style={{ ...btn, width: 34, height: 34, padding: 0, background: "#16A34A" }}>+</button>
+                                className="fs-step-btn" style={{ background: "#16A34A", color: "#fff" }}>+</button></div>
                       </div>
                     );
                   })}

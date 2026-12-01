@@ -665,6 +665,11 @@ main { overflow-x: clip; max-width: 100vw; }
 .fs-fleet-list img { content-visibility: auto; }
 .fs-fleet-list > div:not(.fs-fleet-head) { content-visibility: auto; contain-intrinsic-size: auto 64px; }
 
+/* − / + compatti (acquisto mezzi per sede): mai tagliati sul telefono */
+.fs-stepper { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+html body main .fs-step-btn, html body .fs-step-btn { width: 38px !important; height: 38px !important; min-width: 38px !important; padding: 0 !important; margin: 0 !important;
+  border: none !important; border-radius: 11px !important; font-size: 20px !important; font-weight: 900 !important; line-height: 1 !important; cursor: pointer; flex-shrink: 0; box-shadow: none !important; }
+
 /* niente animazioni per chi le ha tolte dal telefono o usa la modalità leggera */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 body.fs-lite main > * { animation: none !important; }
