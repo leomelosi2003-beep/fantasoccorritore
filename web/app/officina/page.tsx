@@ -208,7 +208,13 @@ export default function Officina() {
     const todo = list.filter((v) => v.status === "disponibile" && health(v).problems);
     const away = list.filter((v) => v.status !== "disponibile" && health(v).problems && !v.fix_on_return);
     if (!todo.length) {
-      if (!away.length) { setMsg({ ok: false, text: "Non c'è niente da sistemare." }); return; }
+      if (!away.length) {
+        const queued = list.filter((v) => v.status !== "disponibile" && health(v).problems).length;
+        setMsg(queued
+          ? { ok: true, text: `🔧 I ${queued} mezzi da sistemare sono in servizio o già in officina: sono già in lista e si sistemano da soli appena tornano fermi in sede. Non devi fare niente.` }
+          : { ok: true, text: "✅ Non c'è niente da sistemare." });
+        return;
+      }
       const { error } = await supabase.rpc("set_fix_on_return", { p_vehicles: away.map((v) => v.id), p_on: true });
       setMsg(error ? { ok: false, text: shopError(error.message) } : { ok: true, text: `🔧 ${away.length} mezzi fuori sede o in officina: si sistemano da soli appena sono fermi in sede.` });
       load(); return;
@@ -291,7 +297,10 @@ export default function Officina() {
               <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                 <div style={{ flex: 1, minWidth: 200 }}>
                   <div style={{ fontWeight: 800, fontSize: 16 }}>{nProb ? `🔧 ${nProb} mezzi da sistemare` : "✅ Tutti i mezzi sono a posto"}</div>
-                  <div style={{ fontSize: 12, color: "#666" }}>{nProb ? "Tocca un riquadro per vedere solo quei mezzi, oppure sistema tutto con un tasto." : "Niente da fare in officina per ora."}</div>
+                  <div style={{ fontSize: 12, color: "#666" }}>{nProb ? (() => {
+                    const fermi = hs.filter((x) => x.h.problems && x.v.status === "disponibile").length;
+                    return `${fermi} fermi in sede${nProb - fermi ? `, ${nProb - fermi} in servizio o in officina (si sistemano da soli al rientro)` : ""}. Tocca un riquadro per vederli.`;
+                  })() : "Niente da fare in officina per ora."}</div>
                 </div>
                 {nProb > 0 && (
                   <button disabled={busy} onClick={() => fixAll(land)}
@@ -300,13 +309,13 @@ export default function Officina() {
                   </button>
                 )}
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 8, marginTop: 10 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 100px), 1fr))", gap: 8, marginTop: 10 }}>
                 {tiles.map(([k, ico, label, n, color]) => (
                   <button key={k} onClick={() => { setFocus(focus === k ? null : k); if (focus !== k) setOpen(Object.fromEntries(bases.map((b) => [b.id, true]))); }}
                           style={{ border: focus === k ? `2px solid ${color}` : "1px solid #e5e5e5", background: n ? "#fff" : "#f8f8f8", borderRadius: 12,
                                    padding: "10px 8px", cursor: "pointer", textAlign: "left", opacity: n ? 1 : 0.55 }}>
                     <div style={{ fontSize: 20 }}>{ico} <span style={{ fontWeight: 900, color: n ? color : "#16A34A" }}>{n || "✓"}</span></div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: "#333" }}>{label}</div>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: "#333", overflowWrap: "anywhere" }}>{label}</div>
                   </button>
                 ))}
               </div>

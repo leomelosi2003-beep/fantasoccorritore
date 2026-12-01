@@ -332,6 +332,7 @@ export default function Garage() {
     setBusy(true); setMsg(null);
     const list = signs(callSign, plan.length);
     const done: string[] = [];
+    const skipped: string[] = [];
     let err: string | null = null;
     for (const [k, cs] of list.entries()) {
       setBuyProg(`${k + 1}/${list.length}`);
@@ -339,6 +340,21 @@ export default function Garage() {
         p_model_id: model.id, p_builder_id: builder.id, p_base_id: plan[k], p_call_sign: cs,
         p_equipment: model.ordinaria || model.aib || model.maxi ? [] : pickedCodes,
       });
+      if (error && /CALL_SIGN_TAKEN|call_sign_unique/.test(error.message)) {
+        // sigla già usata da qualcuno: provo con una lettera in più
+        let ok = false;
+        for (const suf of ["b", "c", "d", "e", "f"]) {
+          const { error: e2 } = await supabase.rpc("buy_vehicle", {
+            p_model_id: model.id, p_builder_id: builder.id, p_base_id: plan[k], p_call_sign: `${cs.slice(0, 19)}${suf}`,
+            p_equipment: model.ordinaria || model.aib || model.maxi ? [] : pickedCodes });
+          if (!e2) { done.push(`${cs.slice(0, 19)}${suf}`); ok = true; break; }
+          if (!/CALL_SIGN_TAKEN|call_sign_unique/.test(e2.message)) { err = `${cs}: ${garageError(e2.message)}`; break; }
+        }
+        if (ok) continue;
+        if (err && /Soldi|fondi/i.test(err)) break;
+        skipped.push(byId.base[plan[k]]?.name ?? "sede"); err = null; continue;
+      }
+      if (error && /BASE_FULL/.test(error.message)) { skipped.push(byId.base[plan[k]]?.name ?? "sede"); continue; }
       if (error) { err = `${cs}: ${garageError(error.message)}`; break; }
       done.push(cs);
     }
@@ -346,6 +362,7 @@ export default function Garage() {
     if (!done.length) { setMsg({ ok: false, text: err ?? "Errore" }); return; }
     const where = Array.from(new Set(plan.slice(0, done.length))).map((id) => `${byId.base[id]?.name ?? "sede"} ${plan.slice(0, done.length).filter((x) => x === id).length}`).join(", ");
     setMsg({ ok: !err, text: (done.length === 1 ? `${done[0]} è in garage!` : `${done.length} mezzi comprati (${where}): ${done.join(", ")}`)
+      + (skipped.length ? ` — non comprati (sede piena): ${Array.from(new Set(skipped)).map((n) => `${n} ${skipped.filter((x) => x === n).length}`).join(", ")}` : "")
       + (err ? ` — fermato: ${err}` : "") });
     setShop(false); setSplit({});
     load();
