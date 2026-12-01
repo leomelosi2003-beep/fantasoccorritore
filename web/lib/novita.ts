@@ -4,6 +4,12 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 
 export const NOVITA: Novita[] = [
   {
+    id: "2026-12-01c", date: "1 dicembre 2026", title: "🌊 Servizi in mare dove hai le barche",
+    items: ["Ogni zona dove c'è una sede con barche ora riceve i suoi servizi in mare: Sicilia, Sardegna, Roma, Napoli, Venezia, Liguria…",
+            "Dove non c'era un porto vicino è stato creato un approdo sulla costa: lì la barca lascia il paziente all'ambulanza.",
+            "Elisoccorso: al massimo 3 elicotteri in volo insieme. Trasferimenti: al massimo 350 km."],
+  },
+  {
     id: "2026-12-01b", date: "1 dicembre 2026", title: "🚑 Compra più mezzi in più sedi",
     items: ["Nell'ultimo passo dell'acquisto scegli quanti mezzi mettere in ogni sede con − e + (o scrivendo il numero), senza limite: dividili come vuoi.",
             "Per ogni sede vedi i posti liberi in garage, e le sigle si numerano da sole (Alfa 1, Alfa 2…).",
