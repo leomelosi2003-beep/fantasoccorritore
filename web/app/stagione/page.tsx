@@ -75,7 +75,7 @@ export default function Stagione() {
         html.dark .fs-st-row { color: #E5E7EB; border-color: #1F2937; } html.dark .fs-st-row.me { background: #2E1065; }
         html.dark .fs-st-det { color: #CBD5E1; }
       `}</style>
-      <PageHeader icon="🏅" title="Stagioni" sub="Com'è andato ogni mese: il tuo riepilogo e la classifica finale" back tone="purple"
+      <PageHeader icon="🏅" title="Stagioni" sub="Com'è andato ogni mese: il tuo riepilogo e la classifica finale" back="/classifica" tone="purple"
                   tabs={[{ key: "riepilogo", label: "📜 Riepilogo" }, { key: "classifica", label: "🏆 Classifica finale" }]}
                   tab={tab} onTab={(k) => setTab(k as "riepilogo" | "classifica")} />
 
