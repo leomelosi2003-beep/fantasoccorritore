@@ -275,6 +275,7 @@ export default function Classifica() {
           {tabBtn(view === "ally", ALLY_TH, "🤝", "Alleanze", () => setView("ally"), "ally")}
           {tabBtn(view === "liv", LIV_TH, "🎨", "Livree", () => setView("liv"), "liv")}
           {tabBtn(false, LIV_TH, "⚔️", "Tornei", () => router.push("/tornei?tab=classifica"), "tornei")}
+          {tabBtn(false, LIV_TH, "🏅", "Stagioni passate", () => router.push("/stagione"), "stagioni")}
         </div>
 
         {view === "liv" && <LiveryContest />}

@@ -84,6 +84,12 @@ const ICONS: Record<string, Def> = {
     <rect x="14" y="33" width="20" height="7" rx="2" fill={W} />
     <path d="M24 10l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#B45309" />
   </> },
+  medal: { bg: ["#F472B6", "#7C3AED"], draw: <>
+    <path d="M15 5h7l4 13h-7zM33 5h-7l-4 13h7z" fill={W} opacity=".85" />
+    <circle cx="24" cy="29" r="12" fill={Y} />
+    <circle cx="24" cy="29" r="8.5" fill="none" stroke="#B45309" strokeWidth="2" />
+    <path d="M24 23.5l1.7 3.4 3.8.5-2.7 2.6.6 3.7-3.4-1.8-3.4 1.8.6-3.7-2.7-2.6 3.8-.5z" fill="#B45309" />
+  </> },
   idcard: { bg: ["#3B82F6", "#1E3A8A"], draw: <>
     <rect x="5" y="11" width="38" height="27" rx="4" fill={W} />
     <rect x="5" y="11" width="38" height="7" rx="3" fill={Y} />
@@ -184,7 +190,7 @@ const EMOJI: Record<string, string> = {
   "🚑": "ambulance", "👥": "team", "🔧": "wrench", "🏠": "house", "🤖": "robot", "🖌️": "brush", "🎯": "target", "🔁": "transfer",
   "📰": "news", "🆕": "sparkle", "🏆": "trophy", "🪪": "idcard", "🛒": "medbag", "🏷️": "tag", "💼": "briefcase", "🤝": "shield",
   "🔗": "link", "📢": "megaphone", "🔎": "search", "📊": "coins", "📈": "chart", "🏢": "building", "🛠️": "gear", "🗺️": "map",
-  "⛽": "fuel", "📖": "book", "💝": "heart", "💬": "chat", "⚔️": "swords",
+  "⛽": "fuel", "📖": "book", "💝": "heart", "💬": "chat", "⚔️": "swords", "🏅": "medal",
 };
 export const iconFor = (k: string) => (ICONS[k] ? k : EMOJI[k]) ?? null;
 
