@@ -4,6 +4,11 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 
 export const NOVITA: Novita[] = [
   {
+    id: "2026-12-01b", date: "1 dicembre 2026", title: "🚑 Compra più mezzi in più sedi",
+    items: ["Nell'ultimo passo dell'acquisto scegli quanti mezzi mettere in ogni sede con − e +: fino a 20 in una volta, divisi come vuoi.",
+            "Per ogni sede vedi i posti liberi in garage, e le sigle si numerano da sole (Alfa 1, Alfa 2…)."],
+  },
+  {
     id: "2026-12-01a", date: "1 dicembre 2026", title: "🏅 Riepilogo di fine stagione",
     items: ["Alla fine di ogni mese arriva il riepilogo della tua stagione: posizione, numeri, premi, tornei, serie e il podio.",
             "Nella nuova pagina «Stagioni» (menu) puoi rivedere quando vuoi ogni mese passato: il tuo riepilogo e la classifica finale completa, ordinabile per punti, rossi, maxi, incendi, mare, incassi…",

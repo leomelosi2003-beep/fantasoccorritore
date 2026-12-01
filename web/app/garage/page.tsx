@@ -159,7 +159,9 @@ export default function Garage() {
   const [builderId, setBuilderId] = useState<string | null>(null);
   const [baseId, setBaseId] = useState<string | null>(null);
   const [callSign, setCallSign] = useState("");
-  const [qty, setQty] = useState(1);
+  // quante ambulanze comprare per ogni sede (si possono dividere tra più sedi)
+  const [split, setSplit] = useState<Record<string, number>>({});
+  const qty = Math.max(1, Object.values(split).reduce((a, b) => a + b, 0));
   const [power, setPower] = useState<Power>("gasolio");
   const [wiz, setWiz] = useState(1);           // passo del negozio: 1 tipo, 2 modello, 3 allestitore, 4 presidi, 5 conferma
   const [customKit, setCustomKit] = useState(false);
@@ -305,6 +307,7 @@ export default function Garage() {
       ? { monitor: "dae", barella: "barella_std", borsoni: "borsoni", spinale: "spinale", collari: "collari" }
       : { monitor: "dae", barella: "barella_std", borsoni: "borsoni" });
     setCallSign(`Alfa ${vehicles.length + 1}`);
+    setSplit(baseId ? { [baseId]: 1 } : {});
   }
 
   // sigle per più mezzi uguali: "Alfa 1", "Alfa 2"… (se finisce con un numero lo incrementa)
@@ -317,14 +320,17 @@ export default function Garage() {
   }
 
   async function buy() {
-    if (!ready || !model || !builder || !baseId) return;
+    if (!ready || !model || !builder) return;
+    const plan = bases.flatMap((b) => Array.from({ length: split[b.id] ?? 0 }, () => b.id));
+    if (!plan.length && baseId) plan.push(baseId);
+    if (!plan.length) return;
     setBusy(true); setMsg(null);
-    const list = signs(callSign, qty);
+    const list = signs(callSign, plan.length);
     const done: string[] = [];
     let err: string | null = null;
-    for (const cs of list) {
+    for (const [k, cs] of list.entries()) {
       const { error } = await supabase.rpc("buy_vehicle", {
-        p_model_id: model.id, p_builder_id: builder.id, p_base_id: baseId, p_call_sign: cs,
+        p_model_id: model.id, p_builder_id: builder.id, p_base_id: plan[k], p_call_sign: cs,
         p_equipment: model.ordinaria || model.aib || model.maxi ? [] : pickedCodes,
       });
       if (error) { err = `${cs}: ${garageError(error.message)}`; break; }
@@ -332,9 +338,10 @@ export default function Garage() {
     }
     setBusy(false);
     if (!done.length) { setMsg({ ok: false, text: err ?? "Errore" }); return; }
-    setMsg({ ok: !err, text: (done.length === 1 ? `${done[0]} è in garage!` : `${done.length} ambulanze in garage: ${done.join(", ")}`)
+    const where = Array.from(new Set(plan.slice(0, done.length))).map((id) => `${byId.base[id]?.name ?? "sede"} ${plan.slice(0, done.length).filter((x) => x === id).length}`).join(", ");
+    setMsg({ ok: !err, text: (done.length === 1 ? `${done[0]} è in garage!` : `${done.length} mezzi comprati (${where}): ${done.join(", ")}`)
       + (err ? ` — fermato: ${err}` : "") });
-    setShop(false); setQty(1);
+    setShop(false); setSplit({});
     load();
   }
 
@@ -732,21 +739,30 @@ export default function Garage() {
                   <input value={callSign} onChange={(e) => setCallSign(e.target.value)} maxLength={20} placeholder="Sigla (es. Alfa 1)"
                          style={{ display: "block", width: "100%", boxSizing: "border-box", padding: 10, borderRadius: 10, border: "1px solid #ccc", fontSize: 15, marginTop: 4 }} />
                 </label>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  <label style={{ fontSize: 13, fontWeight: 600, flex: "1 1 140px" }}>Quanti
-                    <select value={qty} onChange={(e) => setQty(Number(e.target.value))}
-                            style={{ display: "block", width: "100%", padding: 10, borderRadius: 10, border: "1px solid #ccc", fontSize: 15, marginTop: 4 }}>
-                      {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n === 1 ? "1 mezzo" : `${n} mezzi uguali`}</option>)}
-                    </select>
-                  </label>
-                  {bases.length > 1 && (
-                    <label style={{ fontSize: 13, fontWeight: 600, flex: "2 1 200px" }}>In quale sede
-                      <select value={baseId ?? ""} onChange={(e) => setBaseId(e.target.value)}
-                              style={{ display: "block", width: "100%", padding: 10, borderRadius: 10, border: "1px solid #ccc", fontSize: 15, marginTop: 4 }}>
-                        {bases.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                      </select>
-                    </label>
-                  )}
+                <div style={{ fontSize: 13, fontWeight: 600 }}>Quanti e in quali sedi
+                  <div style={{ fontSize: 12, color: "#666", fontWeight: 400 }}>Puoi comprarne più di uno e dividerli tra le tue sedi (max 20 in una volta).</div>
+                </div>
+                <div style={{ display: "grid", gap: 6 }}>
+                  {bases.map((b) => {
+                    const n = split[b.id] ?? 0;
+                    const used = vehicles.filter((v) => v.base_id === b.id && !byId.model[v.model_id]?.boat).length;
+                    const free = Math.max(0, (b.vehicle_capacity ?? 0) - used);
+                    const set = (x: number) => setSplit((sp) => ({ ...sp, [b.id]: Math.max(0, Math.min(x, 20 - (qty - n))) }));
+                    return (
+                      <div key={b.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", borderRadius: 12,
+                                               border: n ? "2px solid #16A34A" : "1px solid #E2E8F0", background: n ? "#F0FDF4" : "#fff" }}>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{b.is_headquarters ? "⭐" : "🏠"} {b.name}</div>
+                          <div style={{ fontSize: 12, color: n > free && !(model?.boat) ? "#DC2626" : "#64748B" }}>
+                            {model?.boat ? "le barche non occupano posti" : `posti liberi: ${free}${n > free ? " · non bastano!" : ""}`}</div>
+                        </div>
+                        <button onClick={() => set(n - 1)} disabled={!n} style={{ ...btn, width: 34, height: 34, padding: 0, background: "#E2E8F0", color: "#111", opacity: n ? 1 : .4 }}>−</button>
+                        <b style={{ minWidth: 22, textAlign: "center", fontSize: 17 }}>{n}</b>
+                        <button onClick={() => set(n + 1)} disabled={Object.values(split).reduce((x, y) => x + y, 0) >= 20}
+                                style={{ ...btn, width: 34, height: 34, padding: 0, background: "#16A34A" }}>+</button>
+                      </div>
+                    );
+                  })}
                 </div>
                 {qty > 1 && <div style={{ fontSize: 12, color: "#666" }}>Sigle: {signs(callSign, qty).join(", ")}</div>}
               </div>
@@ -767,8 +783,8 @@ export default function Garage() {
                   {wiz === 1 ? "Avanti ›" : !canNext ? (wiz === 2 ? "Scegli un modello" : wiz === 3 ? "Scegli l'allestitore" : "Scegli monitor e barella") : "Avanti ›"}
                 </button>
               ) : (
-                <button onClick={buy} disabled={!ready || busy || total * qty > org.funds}
-                        style={{ ...btn, background: "#16A34A", opacity: !ready || busy || total * qty > org.funds ? 0.4 : 1 }}>
+                <button onClick={buy} disabled={!ready || busy || total * qty > org.funds || !Object.values(split).some((x) => x > 0)}
+                        style={{ ...btn, background: "#16A34A", opacity: !ready || busy || total * qty > org.funds || !Object.values(split).some((x) => x > 0) ? 0.4 : 1 }}>
                   {busy ? "Acquisto…" : total * qty > org.funds ? "Fondi insufficienti" : qty > 1 ? `✅ Compra ${qty}` : "✅ Compra"}
                 </button>
               )}
