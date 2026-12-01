@@ -45,11 +45,10 @@ export default function Stagione() {
   const sorted = useMemo(() => {
     if (!rows) return [];
     const k = sort.key;
-    const all = [...rows].sort((a, b) => Number(b[k] ?? 0) - Number(a[k] ?? 0) || b.points - a.points)
-      .map((r, i, arr) => ({ r, pos: i > 0 && Number(arr[i - 1].r?.[k] ?? -1) === Number(r[k]) ? -1 : i + 1 }));
+    const all = [...rows].sort((a, b) => Number(b[k] ?? 0) - Number(a[k] ?? 0) || b.points - a.points);
     // posizioni a pari merito
     let last = 1;
-    const withPos = all.map((x, i) => { if (x.pos !== -1) last = i + 1; return { r: x.r, pos: last }; });
+    const withPos = all.map((r, i) => { if (i === 0 || Number(all[i - 1][k] ?? 0) !== Number(r[k] ?? 0)) last = i + 1; return { r, pos: last }; });
     const t = q.trim().toLowerCase();
     return t ? withPos.filter((x) => x.r.name?.toLowerCase().includes(t)) : withPos;
   }, [rows, sort, q]);
