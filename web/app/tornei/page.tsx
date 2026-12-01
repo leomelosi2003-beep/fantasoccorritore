@@ -223,7 +223,7 @@ export default function Tornei() {
                 Ci sono 3 serie (A, B e C) e ognuna ha il suo tabellone, così le associazioni piccole giocano tra loro. Ogni lunedì i primi 3 salgono di serie e gli ultimi 3 scendono. Punti: torneo vinto 10, finale 6, semifinale 3, quarti di finale 1. Ogni giorno ci sono 3 tornei: alle 9, alle 15 e alle 21 (quello delle 21 mai sugli ordinari, che di notte non ci sono).
                 Non serve iscriversi: partecipano in automatico tutte le associazioni che hanno almeno un mezzo (fino a 64), gratis.
                 È a eliminazione diretta: ogni incontro dura 1 ora e passa il turno chi conclude più servizi del tipo del torneo (rossi, gialli, verdi o ordinari), anche in automatica.
-                In caso di pareggio passa la testa di serie (chi ha più reputazione). Se le squadre sono dispari, chi passa il primo turno senza giocare è estratto a sorte. Con 64 iscritti il torneo dura 6 ore, con meno iscritti meno turni.
+                Gli scontri del primo turno sono sorteggiati: i più forti possono incontrarsi anche subito. In caso di pareggio passa chi ha più reputazione. Se le squadre sono dispari, chi passa il primo turno senza giocare è estratto a sorte. Con 64 iscritti il torneo dura 6 ore, con meno iscritti meno turni.
                 Il torneo compare nella lista 3 ore prima. Premi: 60% del montepremi al vincitore, 25% al finalista, 7,5% a ciascun semifinalista.
               </div>
             </details>
@@ -435,7 +435,7 @@ function MyTournament({ st, now, meName, onOpen }: { st: MyStatus; now: number; 
       {st.in ? <>
         <div className="fs-my-label" style={{ marginTop: 14 }}>Il tuo primo avversario</div>
         {vs(st.opp, null, null, false)}
-        <div className="fs-my-note">{st.opp ? `Sei la testa di serie n° ${st.my_seed}, lui la n° ${st.opp_seed}. Può cambiare fino all'inizio se cambia la classifica della reputazione.` : "Sei stato sorteggiato: passi il primo turno senza giocare (le squadre sono dispari)."}</div>
+        <div className="fs-my-note">{st.opp ? "Avversario estratto a sorte per questo torneo." : "Sei stato sorteggiato: passi il primo turno senza giocare (le squadre sono dispari)."}</div>
       </> : <div className="fs-my-note">Non sei in gara: entrano tutte le associazioni che hanno almeno un mezzo.</div>}
     </>;
   } else if (!st.in) {
