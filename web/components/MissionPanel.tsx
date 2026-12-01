@@ -114,6 +114,7 @@ function claimError(m: string) {
   if (m.includes("BAGNINO_ONLY_BOAT")) return "🛟 I bagnini montano solo sulle barche, non sui mezzi di terra.";
   if (m.includes("HELI_NOT_ACTIVE")) return "🚁 L'elisoccorso non è attivo: attivalo pagando (resta attivo 10 minuti).";
   if (m.includes("HELI_ALREADY_ACTIVE")) return "🚁 L'elisoccorso è già attivo: mandalo su un servizio.";
+  if (m.includes("HELI_MAX3")) return "🚁 Hai già 3 elicotteri in volo: aspetta che uno finisca il servizio.";
   if (m.includes("HELI_ONLY_EMERGENCY")) return "🚁 L'elisoccorso va solo sulle emergenze (anche in mare).";
   if (m.includes("TOO_LATE")) return "🚁 Troppo tardi: qualcuno è già arrivato sul posto.";
   if (m.includes("MOTO_CREW")) return "🛵 Sulla moto vanno solo 1 o 2 soccorritori.";
@@ -398,7 +399,7 @@ export default function MissionPanel({ mission, onClose, onClaimed }: {
 
   async function activateHeli() {
     if (!heli) return;
-    if (!(await gameConfirm(`Attivare l'elisoccorso per ${Number(heli.price).toLocaleString("it-IT")} €?\n\nPer 10 minuti puoi mandare tutti gli elicotteri che vuoi, su qualsiasi servizio: arrivano prima di tutti e vincono a tavolino. Poi va ripagato.`))) return;
+    if (!(await gameConfirm(`Attivare l'elisoccorso per ${Number(heli.price).toLocaleString("it-IT")} €?\n\nPer 10 minuti puoi mandare gli elicotteri (al massimo 3 in volo insieme) su qualsiasi emergenza: arrivano prima di tutti e vincono a tavolino. Poi va ripagato.`))) return;
     setBusy(true); setError(null);
     const { error } = await supabase.rpc("activate_heli");
     setBusy(false);
