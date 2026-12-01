@@ -4,6 +4,11 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 
 export const NOVITA: Novita[] = [
   {
+    id: "2026-12-01e", date: "1 dicembre 2026", title: "🔧 Schermata di aggiornamento e invii più veloci",
+    items: ["Quando il server si riavvia per un aggiornamento compare una schermata animata «Stiamo aggiornando il gioco»: la pagina riparte da sola appena è pronto.",
+            "L'invio automatico è stato riscritto: pesa meno della metà sul server, così anche gli invii a mano sono più veloci."],
+  },
+  {
     id: "2026-12-01d", date: "1 dicembre 2026", title: "⚔️ Tornei: sorteggio libero",
     items: ["Niente più teste di serie: gli scontri del primo turno sono sorteggiati, quindi i più forti possono sfidarsi anche subito.",
             "Il tabellone resta visibile prima dell'inizio e non cambia."],
