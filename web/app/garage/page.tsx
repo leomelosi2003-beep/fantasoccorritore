@@ -161,6 +161,11 @@ export default function Garage() {
   const [callSign, setCallSign] = useState("");
   // quante ambulanze comprare per ogni sede (si possono dividere tra più sedi)
   const [split, setSplit] = useState<Record<string, number>>({});
+  const [baseQ, setBaseQ] = useState("");
+  // scelta della sede in cui spostare un mezzo (con ricerca)
+  const [movePick, setMovePick] = useState<Vehicle | null>(null);
+  const [moveQ, setMoveQ] = useState("");
+  const [moveErr, setMoveErr] = useState<string | null>(null);
   const qty = Math.max(1, Object.values(split).reduce((a, b) => a + b, 0));
   const [power, setPower] = useState<Power>("gasolio");
   const [wiz, setWiz] = useState(1);           // passo del negozio: 1 tipo, 2 modello, 3 allestitore, 4 presidi, 5 conferma
@@ -307,7 +312,7 @@ export default function Garage() {
       ? { monitor: "dae", barella: "barella_std", borsoni: "borsoni", spinale: "spinale", collari: "collari" }
       : { monitor: "dae", barella: "barella_std", borsoni: "borsoni" });
     setCallSign(`Alfa ${vehicles.length + 1}`);
-    setSplit(baseId ? { [baseId]: 1 } : {});
+    setSplit({}); setBaseQ("");
   }
 
   // sigle per più mezzi uguali: "Alfa 1", "Alfa 2"… (se finisce con un numero lo incrementa)
@@ -322,7 +327,6 @@ export default function Garage() {
   async function buy() {
     if (!ready || !model || !builder) return;
     const plan = bases.flatMap((b) => Array.from({ length: split[b.id] ?? 0 }, () => b.id));
-    if (!plan.length && baseId) plan.push(baseId);
     if (!plan.length) return;
     setBusy(true); setMsg(null);
     const list = signs(callSign, plan.length);
@@ -358,19 +362,21 @@ export default function Garage() {
   }
 
   // Sposta l'ambulanza in un'altra delle tue sedi
-  async function move(v: Vehicle, baseId: string) {
-    if (baseId === v.base_id) return;
+  async function move(v: Vehicle, baseId: string): Promise<string | null> {
+    if (baseId === v.base_id) return null;
     setMsg(null);
     const { error } = await supabase.rpc("move_vehicle", { p_vehicle: v.id, p_base: baseId });
     if (error) {
       const m = error.message;
-      setMsg({ ok: false, text: m.includes("VEHICLE_BUSY") ? "È in servizio: spostala quando si libera."
+      const text = m.includes("VEHICLE_BUSY") ? "È in servizio: spostala quando si libera."
         : m.includes("VEHICLE_LENT") ? "È in prestito a un alleato: riprendila prima."
-        : garageError(m) });
-      return;
+        : garageError(m);
+      setMsg({ ok: false, text });
+      return text;
     }
     setMsg({ ok: true, text: `${v.call_sign} ora è a ${byId.base[baseId]?.name}.` });
     load();
+    return null;
   }
 
   // Potenziamento velocità: più veloce in strada e sul posto (3 livelli)
@@ -535,6 +541,44 @@ export default function Garage() {
         @keyframes gar-pulse { 0%,100% { outline-color: #F97316 } 50% { outline-color: #FDBA74 } }`}</style>
 
       <div style={wrap}>
+        {movePick && (() => {
+          const v = movePick;
+          const t = moveQ.trim().toLowerCase();
+          const list = bases.filter((b) => !t || b.name.toLowerCase().includes(t));
+          return (
+            <div onClick={(e) => { if (e.target === e.currentTarget) setMovePick(null); }}
+                 style={{ position: "fixed", inset: 0, zIndex: 2500, background: "rgba(15,23,42,.55)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+              <div style={{ background: "#fff", width: "min(520px, 100%)", maxHeight: "80vh", borderRadius: "20px 20px 0 0", padding: 14, display: "flex", flexDirection: "column", gap: 8,
+                            paddingBottom: "calc(14px + env(safe-area-inset-bottom))" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <b style={{ flex: 1, fontSize: 16, color: "#13294B" }}>🏠 Sposta {v.call_sign} in…</b>
+                  <button onClick={() => setMovePick(null)} style={{ border: "none", background: "#F1F5F9", borderRadius: 10, padding: "6px 10px", cursor: "pointer", fontWeight: 800 }}>✕</button>
+                </div>
+                <input autoFocus value={moveQ} onChange={(e) => setMoveQ(e.target.value)} placeholder="🔎 Cerca una sede…"
+                       style={{ width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 12, border: "1px solid #CBD5E1", fontSize: 16 }} />
+                {moveErr && <div style={{ background: "#FEE2E2", color: "#991B1B", borderRadius: 10, padding: "8px 10px", fontSize: 13.5, fontWeight: 700 }}>⚠️ {moveErr}</div>}
+                <div style={{ overflowY: "auto", display: "grid", gap: 6 }}>
+                  {list.length === 0 && <div style={{ color: "#64748B", padding: 8 }}>Nessuna sede con questo nome.</div>}
+                  {list.map((b) => {
+                    const here = b.id === v.base_id;
+                    const used = vehicles.filter((x) => x.base_id === b.id && !byId.model[x.model_id]?.boat).length;
+                    const free = Math.max(0, (b.vehicle_capacity ?? 0) - used);
+                    return (
+                      <button key={b.id} disabled={here || busy}
+                              onClick={async () => { setBusy(true); const e = await move(v, b.id); setBusy(false); if (e) setMoveErr(e); else setMovePick(null); }}
+                              style={{ display: "flex", alignItems: "center", gap: 10, textAlign: "left", padding: "10px 12px", borderRadius: 12, cursor: here ? "default" : "pointer",
+                                       border: here ? "2px solid #16A34A" : "1px solid #E2E8F0", background: here ? "#F0FDF4" : "#fff", color: "#13294B", font: "inherit" }}>
+                        <span style={{ flex: 1, minWidth: 0, fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{b.is_headquarters ? "⭐" : "🏠"} {b.name}</span>
+                        <span style={{ fontSize: 12.5, fontWeight: 700, color: here ? "#16A34A" : free ? "#64748B" : "#DC2626", whiteSpace: "nowrap" }}>
+                          {here ? "è qui" : byId.model[v.model_id]?.boat ? "" : free ? `${free} posti liberi` : "piena"}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
         {msg && (
           <div style={{ ...box, marginBottom: 12, background: msg.ok ? "#effaf1" : "#fff1f1",
                         color: msg.ok ? "#166534" : "#a00" }}>{msg.text}</div>
@@ -742,23 +786,35 @@ export default function Garage() {
                 <div style={{ fontSize: 13, fontWeight: 600 }}>Quanti e in quali sedi
                   <div style={{ fontSize: 12, color: "#666", fontWeight: 400 }}>Puoi comprarne più di uno e dividerli tra le tue sedi (max 20 in una volta).</div>
                 </div>
-                <div style={{ display: "grid", gap: 6 }}>
-                  {bases.map((b) => {
+                {(() => {
+                  const chosen = bases.filter((b) => (split[b.id] ?? 0) > 0);
+                  return chosen.length ? (
+                    <div style={{ fontSize: 13, background: "#F0FDF4", border: "1px solid #BBF7D0", borderRadius: 10, padding: "8px 10px", color: "#166534" }}>
+                      ✅ Andranno: {chosen.map((b) => `${split[b.id]} a ${b.name}`).join(" · ")}
+                    </div>
+                  ) : <div style={{ fontSize: 13, background: "#FEF3C7", borderRadius: 10, padding: "8px 10px", color: "#92400E" }}>👇 Tocca una sede per sceglierla (poi + per aggiungerne altri)</div>;
+                })()}
+                {bases.filter((b) => !b.org_id || b.org_id === org.id).length > 4 && (
+                  <input value={baseQ} onChange={(e) => setBaseQ(e.target.value)} placeholder="🔎 Cerca una sede…"
+                         style={{ width: "100%", boxSizing: "border-box", padding: "9px 12px", borderRadius: 10, border: "1px solid #ccc", fontSize: 15 }} />
+                )}
+                <div style={{ display: "grid", gap: 6, maxHeight: 340, overflowY: "auto" }}>
+                  {bases.filter((b) => (!b.org_id || b.org_id === org.id) && ((split[b.id] ?? 0) > 0 || !baseQ.trim() || b.name.toLowerCase().includes(baseQ.trim().toLowerCase()))).map((b) => {
                     const n = split[b.id] ?? 0;
                     const used = vehicles.filter((v) => v.base_id === b.id && !byId.model[v.model_id]?.boat).length;
                     const free = Math.max(0, (b.vehicle_capacity ?? 0) - used);
                     const set = (x: number) => setSplit((sp) => ({ ...sp, [b.id]: Math.max(0, Math.min(x, 20 - (qty - n))) }));
                     return (
-                      <div key={b.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", borderRadius: 12,
+                      <div key={b.id} onClick={() => { if (!n) set(1); }} style={{ cursor: n ? "default" : "pointer", display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", borderRadius: 12,
                                                border: n ? "2px solid #16A34A" : "1px solid #E2E8F0", background: n ? "#F0FDF4" : "#fff" }}>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{b.is_headquarters ? "⭐" : "🏠"} {b.name}</div>
                           <div style={{ fontSize: 12, color: n > free && !(model?.boat) ? "#DC2626" : "#64748B" }}>
                             {model?.boat ? "le barche non occupano posti" : `posti liberi: ${free}${n > free ? " · non bastano!" : ""}`}</div>
                         </div>
-                        <button onClick={() => set(n - 1)} disabled={!n} style={{ ...btn, width: 34, height: 34, padding: 0, background: "#E2E8F0", color: "#111", opacity: n ? 1 : .4 }}>−</button>
+                        <button onClick={(e) => { e.stopPropagation(); set(n - 1); }} disabled={!n} style={{ ...btn, width: 34, height: 34, padding: 0, background: "#E2E8F0", color: "#111", opacity: n ? 1 : .4 }}>−</button>
                         <b style={{ minWidth: 22, textAlign: "center", fontSize: 17 }}>{n}</b>
-                        <button onClick={() => set(n + 1)} disabled={Object.values(split).reduce((x, y) => x + y, 0) >= 20}
+                        <button onClick={(e) => { e.stopPropagation(); set(n + 1); }} disabled={Object.values(split).reduce((x, y) => x + y, 0) >= 20}
                                 style={{ ...btn, width: 34, height: 34, padding: 0, background: "#16A34A" }}>+</button>
                       </div>
                     );
@@ -983,10 +1039,10 @@ export default function Garage() {
                   </div>
                   <div style={{ fontSize: 13, color: "#666", display: "flex", alignItems: "center", gap: 6, marginTop: 2 }}>
                     🏠 {bases.length > 1 ? (
-                      <select value={v.base_id} onChange={(e) => move(v, e.target.value)}
-                              style={{ fontSize: 13, padding: "3px 6px", borderRadius: 8, border: "1px solid #ccc", background: "#fff" }}>
-                        {bases.map((bs) => <option key={bs.id} value={bs.id}>{bs.name}</option>)}
-                      </select>
+                      <button onClick={() => { setMovePick(v); setMoveQ(""); setMoveErr(null); }}
+                              style={{ fontSize: 13, padding: "4px 10px", borderRadius: 8, border: "1px solid #ccc", background: "#fff", color: "#13294B",
+                                       cursor: "pointer", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: 700 }}>
+                        {byId.base[v.base_id]?.name ?? "Sede"} ▾ <span style={{ fontWeight: 500, color: "#64748B" }}>sposta</span></button>
                     ) : byId.base[v.base_id]?.name}
                   </div>
                   {(() => {
