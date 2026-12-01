@@ -161,6 +161,7 @@ export default function Garage() {
   const [callSign, setCallSign] = useState("");
   // quante ambulanze comprare per ogni sede (si possono dividere tra più sedi)
   const [split, setSplit] = useState<Record<string, number>>({});
+  const [buyProg, setBuyProg] = useState<string | null>(null);
   const [baseQ, setBaseQ] = useState("");
   // scelta della sede in cui spostare un mezzo (con ricerca)
   const [movePick, setMovePick] = useState<Vehicle | null>(null);
@@ -333,6 +334,7 @@ export default function Garage() {
     const done: string[] = [];
     let err: string | null = null;
     for (const [k, cs] of list.entries()) {
+      setBuyProg(`${k + 1}/${list.length}`);
       const { error } = await supabase.rpc("buy_vehicle", {
         p_model_id: model.id, p_builder_id: builder.id, p_base_id: plan[k], p_call_sign: cs,
         p_equipment: model.ordinaria || model.aib || model.maxi ? [] : pickedCodes,
@@ -340,7 +342,7 @@ export default function Garage() {
       if (error) { err = `${cs}: ${garageError(error.message)}`; break; }
       done.push(cs);
     }
-    setBusy(false);
+    setBusy(false); setBuyProg(null);
     if (!done.length) { setMsg({ ok: false, text: err ?? "Errore" }); return; }
     const where = Array.from(new Set(plan.slice(0, done.length))).map((id) => `${byId.base[id]?.name ?? "sede"} ${plan.slice(0, done.length).filter((x) => x === id).length}`).join(", ");
     setMsg({ ok: !err, text: (done.length === 1 ? `${done[0]} è in garage!` : `${done.length} mezzi comprati (${where}): ${done.join(", ")}`)
@@ -784,7 +786,7 @@ export default function Garage() {
                          style={{ display: "block", width: "100%", boxSizing: "border-box", padding: 10, borderRadius: 10, border: "1px solid #ccc", fontSize: 15, marginTop: 4 }} />
                 </label>
                 <div style={{ fontSize: 13, fontWeight: 600 }}>Quanti e in quali sedi
-                  <div style={{ fontSize: 12, color: "#666", fontWeight: 400 }}>Puoi comprarne più di uno e dividerli tra le tue sedi (max 20 in una volta).</div>
+                  <div style={{ fontSize: 12, color: "#666", fontWeight: 400 }}>Puoi comprarne più di uno e dividerli tra le tue sedi. Tocca il numero per scriverlo.</div>
                 </div>
                 {(() => {
                   const chosen = bases.filter((b) => (split[b.id] ?? 0) > 0);
@@ -803,7 +805,7 @@ export default function Garage() {
                     const n = split[b.id] ?? 0;
                     const used = vehicles.filter((v) => v.base_id === b.id && !byId.model[v.model_id]?.boat).length;
                     const free = Math.max(0, (b.vehicle_capacity ?? 0) - used);
-                    const set = (x: number) => setSplit((sp) => ({ ...sp, [b.id]: Math.max(0, Math.min(x, 20 - (qty - n))) }));
+                    const set = (x: number) => setSplit((sp) => ({ ...sp, [b.id]: Math.max(0, Math.min(999, Math.floor(x) || 0)) }));
                     return (
                       <div key={b.id} onClick={() => { if (!n) set(1); }} style={{ cursor: n ? "default" : "pointer", display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", alignItems: "center", gap: 8, padding: "8px 8px 8px 10px", borderRadius: 12, boxSizing: "border-box", width: "100%",
                                                border: n ? "2px solid #16A34A" : "1px solid #E2E8F0", background: n ? "#F0FDF4" : "#fff" }}>
@@ -813,8 +815,10 @@ export default function Garage() {
                             {model?.boat ? "le barche non occupano posti" : `posti liberi: ${free}${n > free ? " · non bastano!" : ""}`}</div>
                         </div>
                         <div className="fs-stepper"><button className="fs-step-btn" onClick={(e) => { e.stopPropagation(); set(n - 1); }} disabled={!n} style={{ background: "#E2E8F0", color: "#111", opacity: n ? 1 : .4 }}>−</button>
-                        <b style={{ minWidth: 20, textAlign: "center", fontSize: 17 }}>{n}</b>
-                        <button onClick={(e) => { e.stopPropagation(); set(n + 1); }} disabled={Object.values(split).reduce((x, y) => x + y, 0) >= 20}
+                        <input type="number" inputMode="numeric" min={0} value={n || ""} placeholder="0" onClick={(e) => e.stopPropagation()}
+                               onChange={(e) => set(Number(e.target.value))}
+                               style={{ width: 46, textAlign: "center", fontSize: 17, fontWeight: 900, padding: "6px 2px", borderRadius: 9, border: "1px solid #CBD5E1", boxSizing: "border-box" }} />
+                        <button onClick={(e) => { e.stopPropagation(); set(n + 1); }}
                                 className="fs-step-btn" style={{ background: "#16A34A", color: "#fff" }}>+</button></div>
                       </div>
                     );
@@ -841,7 +845,7 @@ export default function Garage() {
               ) : (
                 <button onClick={buy} disabled={!ready || busy || total * qty > org.funds || !Object.values(split).some((x) => x > 0)}
                         style={{ ...btn, background: "#16A34A", opacity: !ready || busy || total * qty > org.funds || !Object.values(split).some((x) => x > 0) ? 0.4 : 1 }}>
-                  {busy ? "Acquisto…" : total * qty > org.funds ? "Fondi insufficienti" : qty > 1 ? `✅ Compra ${qty}` : "✅ Compra"}
+                  {busy ? `Acquisto… ${buyProg ?? ""}` : total * qty > org.funds ? "Fondi insufficienti" : qty > 1 ? `✅ Compra ${qty}` : "✅ Compra"}
                 </button>
               )}
             </div>

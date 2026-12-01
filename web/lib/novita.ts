@@ -5,7 +5,7 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 export const NOVITA: Novita[] = [
   {
     id: "2026-12-01b", date: "1 dicembre 2026", title: "🚑 Compra più mezzi in più sedi",
-    items: ["Nell'ultimo passo dell'acquisto scegli quanti mezzi mettere in ogni sede con − e +: fino a 20 in una volta, divisi come vuoi.",
+    items: ["Nell'ultimo passo dell'acquisto scegli quanti mezzi mettere in ogni sede con − e + (o scrivendo il numero), senza limite: dividili come vuoi.",
             "Per ogni sede vedi i posti liberi in garage, e le sigle si numerano da sole (Alfa 1, Alfa 2…).",
             "Ricerca delle sedi sia nell'acquisto sia per spostare un mezzo (tocca il nome della sede sulla scheda del mezzo)."],
   },
