@@ -4,6 +4,11 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 
 export const NOVITA: Novita[] = [
   {
+    id: "2026-12-03b", date: "3 dicembre 2026", title: "⛽ Cisterna che si riempie da sola",
+    items: ["Con il pieno automatico attivo, la cisterna del carburante si ricompra da sola quando scende sotto il 30% (se hai i soldi).",
+            "Molte sedi erano ferme perché la cisterna era vuota: ora i mezzi ripartono."],
+  },
+  {
     id: "2026-12-03a", date: "3 dicembre 2026", title: "💶 Guadagnare è più difficile",
     items: ["I premi di tutti i servizi sono stati ridotti del 70% (elisoccorso compreso).",
             "Scegli bene dove mandare i mezzi e tieni d'occhio le spese: carburante, officina, automatica e affitti contano di più."],
