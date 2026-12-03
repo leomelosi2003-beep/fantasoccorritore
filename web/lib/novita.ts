@@ -4,6 +4,11 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 
 export const NOVITA: Novita[] = [
   {
+    id: "2026-12-03a", date: "3 dicembre 2026", title: "💶 Guadagnare è più difficile",
+    items: ["I premi di tutti i servizi sono stati ridotti del 70% (elisoccorso compreso).",
+            "Scegli bene dove mandare i mezzi e tieni d'occhio le spese: carburante, officina, automatica e affitti contano di più."],
+  },
+  {
     id: "2026-12-01e", date: "1 dicembre 2026", title: "🔧 Schermata di aggiornamento e invii più veloci",
     items: ["Quando il server si riavvia per un aggiornamento compare una schermata animata «Stiamo aggiornando il gioco»: la pagina riparte da sola appena è pronto.",
             "L'invio automatico è stato riscritto: pesa meno della metà sul server, così anche gli invii a mano sono più veloci."],
