@@ -37,6 +37,8 @@ export default function Squadra() {
   const [classSel, setClassSel] = useState<string[]>([]);
   const [shop, setShop] = useState<(Card & { shop_price: number; owned: boolean })[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [short, setShort] = useState<{ vehicles: number; drivers: number; rescuers: number; missing_drivers: number; missing_rescuers: number } | null>(null);
+  useEffect(() => { supabase.rpc("my_crew_shortage").then(({ data }) => setShort(data as typeof short)); }, []);
   // pagina a schede: niente più scorrimento infinito
   const [tab, setTab] = useState<"squadra" | "pacchetti" | "negozio" | "corsi">("squadra");
   const [roleFilter, setRoleFilter] = useState<string | null>(null);
@@ -203,6 +205,20 @@ export default function Squadra() {
       
 
       <div style={wrap}>
+        {short && (short.missing_drivers > 0 || short.missing_rescuers > 0) && (
+          <div style={{ background: "linear-gradient(135deg,#F97316,#DC2626)", color: "#fff", borderRadius: 16, padding: "12px 14px", marginBottom: 12,
+                        boxShadow: "0 8px 22px rgba(220,38,38,.25)" }}>
+            <div style={{ fontWeight: 900, fontSize: 16 }}>🧑‍✈️ Non bastano i volontari per tutte le ambulanze</div>
+            <div style={{ fontSize: 14, marginTop: 4, lineHeight: 1.45 }}>
+              Hai <b>{short.vehicles}</b> ambulanze, <b>{short.drivers}</b> autisti e <b>{short.rescuers}</b> soccorritori.
+              {short.missing_drivers > 0 && <> Mancano <b>{short.missing_drivers} autisti</b>.</>}
+              {short.missing_rescuers > 0 && <> Mancano <b>{short.missing_rescuers} soccorritori</b>.</>}
+              {" "}Le ambulanze senza equipaggio restano ferme in sede.
+            </div>
+            <button onClick={() => goTab("pacchetti")} style={{ marginTop: 8, border: "none", borderRadius: 10, padding: "8px 14px", fontWeight: 800, background: "#fff", color: "#B91C1C", cursor: "pointer" }}>
+              📦 Compra volontari</button>
+          </div>
+        )}
         {tab === "pacchetti" && (<>
         {/* Pacchetto settimanale */}
         <div className={`fs-pack-hero${pack && !pack.opened ? " ready" : ""}`} style={{ background: "linear-gradient(135deg,#1D3D6B,#13294B)", color: "#fff", borderRadius: 16, padding: 18,

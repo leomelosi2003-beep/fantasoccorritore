@@ -4,6 +4,11 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 
 export const NOVITA: Novita[] = [
   {
+    id: "2026-12-07a", date: "7 dicembre 2026", title: "🧑‍✈️ Avviso: mancano autisti",
+    items: ["Se non hai abbastanza autisti o soccorritori per tutte le ambulanze, sulla mappa e in Squadra compare un avviso con quanti ne mancano.",
+            "Ogni ambulanza ha bisogno di un autista e di almeno un soccorritore: quelle senza equipaggio restano ferme in sede."],
+  },
+  {
     id: "2026-12-03b", date: "3 dicembre 2026", title: "⛽ Cisterna che si riempie da sola",
     items: ["Con il pieno automatico attivo, la cisterna del carburante si ricompra da sola quando scende sotto il 30% (se hai i soldi).",
             "Molte sedi erano ferme perché la cisterna era vuota: ora i mezzi ripartono."],

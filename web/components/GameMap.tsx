@@ -973,6 +973,11 @@ export default function GameMap() {
       const al = (ca as { challenges_in: number; live: number } | null);
       if (al?.challenges_in) list.push({ id: "challenge-in", menu: true, href: "/tornei?tab=sfide", text: `⚔️ ${al.challenges_in === 1 ? "Un'associazione ti ha sfidato" : `Hai ${al.challenges_in} sfide`}: accetta entro 30 minuti!` });
       if (al?.live) list.push({ id: "contest-live", menu: true, href: "/tornei", text: `🔥 Hai ${al.live === 1 ? "un incontro" : `${al.live} incontri`} in corso: manda più servizi che puoi!` });
+      // equipaggi: quanti autisti/soccorritori mancano per far uscire tutte le ambulanze
+      const { data: cs } = await supabase.rpc("my_crew_shortage");
+      const sh = cs as { vehicles: number; missing_drivers: number; missing_rescuers: number } | null;
+      if (sh && (sh.missing_drivers > 0 || sh.missing_rescuers > 0))
+        list.push({ id: "crew-shortage", href: "/squadra", text: `🧑‍✈️ Ti mancano ${[sh.missing_drivers ? `${sh.missing_drivers} autisti` : "", sh.missing_rescuers ? `${sh.missing_rescuers} soccorritori` : ""].filter(Boolean).join(" e ")} per far uscire tutte le tue ${sh.vehicles} ambulanze: compra volontari in Squadra` });
       if (open.length) list.push({ id: "livery-runoff", href: "/classifica?livree=1", text: "⚖️ Pareggio nel concorso livree: vota la più bella tra le livree a pari voti!" });
       setNotes(list);
     }
