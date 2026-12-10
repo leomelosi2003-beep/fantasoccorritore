@@ -4,6 +4,10 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 
 export const NOVITA: Novita[] = [
   {
+    id: "2026-12-10a", date: "10 dicembre 2026", title: "📏 Distanza massima dell'automatica",
+    items: ["Nella pagina Automatica è tornato il limite dei km: scegli fino a quanti km (1-20) l'automatica può mandare un mezzo."],
+  },
+  {
     id: "2026-12-07a", date: "7 dicembre 2026", title: "🧑‍✈️ Avviso: mancano autisti",
     items: ["Se non hai abbastanza autisti o soccorritori per tutte le ambulanze, sulla mappa e in Squadra compare un avviso con quanti ne mancano.",
             "Ogni ambulanza ha bisogno di un autista e di almeno un soccorritore: quelle senza equipaggio restano ferme in sede."],

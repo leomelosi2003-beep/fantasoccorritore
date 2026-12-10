@@ -98,6 +98,11 @@ export default function Automatico() {
     return () => clearInterval(t);
   }, [router]);
 
+  async function saveKm(km: number) {
+    const { error } = await supabase.rpc("set_auto_max_km", { p_km: km });
+    setMsg(error ? { ok: false, text: "Non riesco a salvare la distanza, riprova." } : { ok: true, text: `📏 L'automatica ora prende i servizi entro ${km} km.` });
+  }
+
   async function save(next: { enabled?: boolean; codes?: string[]; reserve?: number; steal?: boolean }) {
     const e = next.enabled ?? enabled, c = next.codes ?? codes, r = next.reserve ?? reserve, st = next.steal ?? steal;
     setEnabled(e); setCodes(c); setReserve(r); setSteal(st);
@@ -178,6 +183,25 @@ export default function Automatico() {
                 Se finiscono i soldi si ferma per quell&apos;ora e riparte da sola.
               </div>
               {msg && <div style={{ marginTop: 10, fontSize: 13, fontWeight: 700, color: msg.ok ? "#15803D" : "#B91C1C" }}>{msg.text}</div>}
+            </div>
+
+            <div style={card}>
+              <div style={{ fontWeight: 800, marginBottom: 4 }}>📏 Distanza massima dei servizi: {maxKm} km</div>
+              <div style={{ fontSize: 13, color: "#666", marginBottom: 10 }}>
+                L&apos;automatica manda un mezzo solo sui servizi entro questa distanza dal mezzo. Meno km = arrivi più veloci e meno carburante; più km = più servizi presi.
+              </div>
+              <input type="range" min={1} max={20} step={1} value={maxKm} disabled={busy}
+                     onChange={(e) => setMaxKm(Number(e.target.value))}
+                     onMouseUp={() => saveKm(maxKm)} onTouchEnd={() => saveKm(maxKm)} onKeyUp={() => saveKm(maxKm)}
+                     style={{ width: "100%", accentColor: "#16A34A" }} />
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#64748B" }}><span>1 km</span><span>10 km</span><span>20 km</span></div>
+              <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
+                {[5, 10, 15, 20].map((k) => (
+                  <button key={k} disabled={busy} onClick={() => { setMaxKm(k); saveKm(k); }}
+                          style={{ border: maxKm === k ? "2px solid #16A34A" : "1px solid #CBD5E1", background: maxKm === k ? "#F0FDF4" : "#fff", color: "#13294B",
+                                   borderRadius: 999, padding: "6px 14px", fontWeight: 800, cursor: "pointer" }}>{k} km</button>
+                ))}
+              </div>
             </div>
 
             <div style={{ ...card, border: Object.values(shifts).every((v) => !v) ? "2px solid #DC2626" : undefined }}>
