@@ -4,6 +4,11 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 
 export const NOVITA: Novita[] = [
   {
+    id: "2026-12-16a", date: "16 dicembre 2026", title: "🌊 Più servizi in mare",
+    items: ["I servizi in mare ora restano sulla mappa 25 minuti (prima solo 8) e vicino alle barche ce ne possono essere fino a 2 alla volta.",
+            "Si mandano a mano: ci va la barca con 1 bagnino e 1-2 soccorritori, poi un'ambulanza prende il paziente al porto."],
+  },
+  {
     id: "2026-12-10a", date: "10 dicembre 2026", title: "📏 Distanza massima dell'automatica",
     items: ["Nella pagina Automatica è tornato il limite dei km: scegli fino a quanti km (1-20) l'automatica può mandare un mezzo."],
   },
