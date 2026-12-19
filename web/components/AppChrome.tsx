@@ -8,6 +8,7 @@ import { MODERN_CSS, MODERN_CSS_V2 } from "@/lib/modernTheme";
 import AppIcon from "@/components/AppIcon";
 import { BetaChip } from "@/components/AlphaBadge";
 import { MENU } from "@/lib/menu";
+import { isXmas } from "@/lib/xmas";
 
 /** schermata d'ingresso: logo, sirene, ambulanza che attraversa; si salta toccando */
 let splashDone = false;   // una sola volta per apertura del gioco
@@ -32,8 +33,8 @@ function Splash() {
           {word.split("").map((c, i) => <span key={i} style={{ animationDelay: `${300 + i * 45}ms` }}>{c}</span>)}
           {acc.split("").map((c, i) => <span key={"a" + i} className="acc" style={{ animationDelay: `${525 + i * 45}ms` }}>{c}</span>)}
         </div>
-        <div className="sub">Centrale operativa · 118</div>
-        <div className="road"><span className="amb">🚑</span></div>
+        <div className="sub">{isXmas() ? "🎄 Buon Natale dalla Centrale 118 🎄" : "Centrale operativa · 118"}</div>
+        <div className="road"><span className="amb">{isXmas() ? "🚑🎅" : "🚑"}</span></div>
         <div className="bar"><i /></div>
       </div>
       <div className="skip">Tocca per entrare</div>

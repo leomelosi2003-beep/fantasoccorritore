@@ -4,6 +4,12 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 
 export const NOVITA: Novita[] = [
   {
+    id: "2026-12-19a", date: "19 dicembre 2026", title: "🎄 Arriva il Natale su FantaSoccorritore",
+    items: ["Fino al 26 dicembre il gioco si veste a festa: colori di Natale, neve, luci e abeti sulle sedi.",
+            "Il 25 dicembre Babbo Natale porta un regalo a tutte le associazioni: aprite il pacco appena entrate nel gioco!",
+            "Dal 27 dicembre tutto torna come prima da solo."],
+  },
+  {
     id: "2026-12-16a", date: "16 dicembre 2026", title: "🌊 Più servizi in mare",
     items: ["I servizi in mare ora restano sulla mappa 25 minuti (prima solo 8) e vicino alle barche ce ne possono essere fino a 2 alla volta.",
             "Si mandano a mano: ci va la barca con 1 bagnino e 1-2 soccorritori, poi un'ambulanza prende il paziente al porto."],
