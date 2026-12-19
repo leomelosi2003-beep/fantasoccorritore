@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { gameConfirm } from "@/lib/confirm";
 import { useRouter } from "next/navigation";
 import { supabase, friendlyError, type Organization } from "@/lib/supabase";
+import { loadMyCards } from "@/lib/cards";
 import FactionEmblem from "@/components/FactionEmblem";
 import VolunteerCard, { AUTISTA_AV, ROLE, RARITY, RoleBadge, cardLevel, type Card } from "@/components/VolunteerCard";
 import { avatarSvg } from "@/components/avatar";
@@ -65,7 +66,7 @@ export default function Squadra() {
     if (!o) { router.replace("/onboarding"); return; }
     setOrg(o as Organization);
     const [c, p] = await Promise.all([
-      supabase.from("my_cards").select("*").order("acquired_at", { ascending: false }),
+      loadMyCards(true),
       supabase.rpc("pack_status"),
     ]);
     setCards((c.data as Card[]) ?? []);

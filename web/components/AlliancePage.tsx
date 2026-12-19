@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { gameConfirm } from "@/lib/confirm";
 import { useRouter } from "next/navigation";
 import { supabase, type Organization } from "@/lib/supabase";
+import { loadMyCards } from "@/lib/cards";
 import FactionEmblem from "@/components/FactionEmblem";
 import AllianceGoal from "@/components/AllianceGoal";
 import { AllianceChat, AllianceContract, AllianceDirectory, AllianceFund, AllianceHero, AllianceLogo, JoinRequestsAdmin } from "@/components/AllianceExtras";
@@ -110,7 +111,7 @@ export default function AlliancePage({ section }: { section: AllianceSection }) 
       supabase.from("vehicle_loans").select("*").is("returned_at", null).gt("ends_at", nowIso),
       supabase.from("card_loans").select("*").is("returned_at", null).gt("ends_at", nowIso),
       supabase.from("my_fleet").select("id,call_sign,status,mine,lent_to,lent_from").order("call_sign"),
-      supabase.from("my_cards").select("*").neq("state", "scaduta"),
+      loadMyCards(),
       supabase.from("my_twinnings").select("*"),
       supabase.from("bases").select("id,name,is_headquarters,collab_org").eq("org_id", o.id).order("is_headquarters", { ascending: false }),
     ]);

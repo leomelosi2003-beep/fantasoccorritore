@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { supabase, friendlyError, type Organization } from "@/lib/supabase";
+import { loadMyCards } from "@/lib/cards";
 import FactionEmblem from "@/components/FactionEmblem";
 import { roleLabel, type Card } from "@/components/VolunteerCard";
 import PageHeader from "@/components/PageHeader";
@@ -48,7 +49,7 @@ export default function Personale() {
     const { data: o } = await supabase.from("organizations").select("id,name,type,funds,reputation,logo_url").eq("owner_id", session.user.id).maybeSingle();
     if (!o) { router.replace("/onboarding"); return; }
     setOrg(o as Organization);
-    const [r, c] = await Promise.all([supabase.rpc("staff_requests_open"), supabase.from("my_cards").select("*").neq("state", "scaduta")]);
+    const [r, c] = await Promise.all([supabase.rpc("staff_requests_open"), loadMyCards()]);
     setReqs((r.data as Req[]) ?? []);
     setCards(((c.data as MyCard[]) ?? []).filter((x) => !x.lent_from));
   }, [router]);

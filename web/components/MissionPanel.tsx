@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { gameConfirm } from "@/lib/confirm";
 import { playSound } from "@/lib/sound";
 import { supabase, type MissionPin } from "@/lib/supabase";
+import { loadMyCards } from "@/lib/cards";
 import { avatarSvg } from "@/components/avatar";
 import { ROLE, RoleBadge, type Card } from "@/components/VolunteerCard";
 
@@ -167,7 +168,7 @@ export default function MissionPanel({ mission, onClose, onClaimed }: {
       const [v, e, c] = await Promise.all([
         supabase.from("my_fleet").select("id,call_sign,status,wear,certification,equipment,lent_to,lent_from,base_lat,base_lng,transfer_only,dual_use,long_emergency,fuel_liters,electric,battery_pct,range_km,automedica,moto,boat,ordinaria,aib,maxi,moor_lat,moor_lng,service_due,issue_open,issue_title").order("call_sign"),
         supabase.from("equipment").select("code,provides"),
-        supabase.from("my_cards").select("*"),
+        loadMyCards(),
       ]);
       setVehicles((v.data as Vehicle[]) ?? []);
       setEquip((e.data as Equip[]) ?? []);
