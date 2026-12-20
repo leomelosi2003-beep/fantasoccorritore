@@ -10,6 +10,29 @@ printf 'NEXT_PUBLIC_SUPABASE_URL=same-origin\nNEXT_PUBLIC_SUPABASE_ANON_KEY=%s\n
 cmp -s $WEB/.env.local.new $WEB/.env.local || { mv $WEB/.env.local.new $WEB/.env.local; rm -f $BASE/.built; }
 rm -f $WEB/.env.local.new
 
+# SENTINELLA (server/sentinella.sh): controllo ogni minuto, indipendente dal guardiano. Si installa/aggiorna da sola.
+if [ ! -f /etc/systemd/system/fs-sentinella.timer ] || ! systemctl is-enabled -q fs-sentinella.timer 2>/dev/null; then
+  cat > /etc/systemd/system/fs-sentinella.service <<U
+[Unit]
+Description=FantaSoccorritore sentinella (controllo ogni minuto)
+[Service]
+Type=oneshot
+TimeoutStartSec=170
+ExecStart=/bin/bash $REPO/server/sentinella.sh
+U
+  cat > /etc/systemd/system/fs-sentinella.timer <<U
+[Unit]
+Description=Sentinella ogni minuto
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=5s
+[Install]
+WantedBy=timers.target
+U
+  systemctl daemon-reload; systemctl enable --now fs-sentinella.timer; log "Sentinella installata"
+fi
+
 docker ps --filter name=^supabase-db$ --filter status=running -q | grep -q . || { log "Database fermo, lo avvio"; (cd $SB && docker compose up -d >/dev/null 2>&1); }
 
 build() {
