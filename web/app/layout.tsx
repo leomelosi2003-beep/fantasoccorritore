@@ -3,6 +3,7 @@ import VersionCheck from "@/components/VersionCheck";
 import Heartbeat from "@/components/Heartbeat";
 import AppChrome from "@/components/AppChrome";
 import ChristmasMode from "@/components/ChristmasMode";
+import PrivacyNotice from "@/components/PrivacyNotice";
 import { BRAND_CSS } from "@/lib/brandTheme";
 
 export const metadata = { title: "FantaSoccorritore (beta)" };
@@ -19,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <style dangerouslySetInnerHTML={{ __html: DARK_CSS }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
       </head>
-      <body style={{ margin: 0 }}><Heartbeat /><VersionCheck />{children}<AppChrome /><ChristmasMode /></body>
+      <body style={{ margin: 0 }}><Heartbeat /><VersionCheck />{children}<AppChrome /><ChristmasMode /><PrivacyNotice /></body>
     </html>
   );
 }

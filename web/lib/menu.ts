@@ -12,4 +12,5 @@ export const MENU: [string, MenuItem[]][] = [
   ["Compra e vendi", [["🛒", "Presidi", "/negozio"], ["🏷️", "Usato e aste", "/usate"], ["💼", "Offerte", "/offerte"]]],
   ["Altre associazioni", [["🤝", "Alleanza", "/alleanza"], ["🔗", "Gemellaggio", "/gemellaggio"], ["📢", "Personale", "/personale"], ["🔎", "Profili", "/profili"]]],
   ["Conti", [["📊", "Entrate e uscite", "/finanze"], ["📈", "Statistiche", "/statistiche"], ["🏢", "Fatturato sedi", "/fatturato"]]],
+  ["Info", [["🔒", "Privacy e i miei dati", "/privacy"], ["📜", "Regolamento", "/termini"]]],
 ];

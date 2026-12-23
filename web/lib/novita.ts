@@ -4,6 +4,12 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 
 export const NOVITA: Novita[] = [
   {
+    id: "2026-12-23a", date: "23 dicembre 2026", title: "🔒 Privacy e regolamento",
+    items: ["Nel menu, sotto \"Info\", trovi l'informativa privacy e il regolamento del gioco.",
+            "Dalla pagina Privacy puoi scaricare tutti i tuoi dati in un file o chiedere la chiusura dell'account.",
+            "Il gioco raccoglie solo email e dati di gioco: niente pubblicità, niente dati venduti."],
+  },
+  {
     id: "2026-12-19a", date: "19 dicembre 2026", title: "🎄 Arriva il Natale su FantaSoccorritore",
     items: ["Fino al 26 dicembre il gioco si veste a festa: colori di Natale, neve, luci e abeti sulle sedi.",
             "Il 25 dicembre Babbo Natale porta un regalo a tutte le associazioni: aprite il pacco appena entrate nel gioco!",

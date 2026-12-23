@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { supabase, friendlyError } from "@/lib/supabase";
 import { input, button, link, errorBox } from "@/lib/ui";
 import IntroScene from "@/components/IntroScene";
+import { PRIVACY_VERSION } from "@/lib/legal";
 
 // Pagina di accesso con la scena animata di presentazione dietro.
 export default function LoginScreen() {
@@ -13,6 +14,7 @@ export default function LoginScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [agree, setAgree] = useState(false);
 
   async function forgot() {
     if (!email) { setError("Scrivi prima la tua email, poi tocca “Password dimenticata”."); return; }
@@ -28,6 +30,7 @@ export default function LoginScreen() {
     setBusy(true); setError(null);
     try {
       if (mode === "registrati") {
+        if (!agree) throw new Error("Per iscriverti conferma di avere almeno 14 anni e di accettare privacy e regolamento.");
         const { error } = await supabase.auth.signUp({ email, password });
         if (error) throw error;
         // Se la conferma email è disattivata la sessione è già attiva; altrimenti proviamo ad accedere
@@ -36,6 +39,8 @@ export default function LoginScreen() {
           const { error: e2 } = await supabase.auth.signInWithPassword({ email, password });
           if (e2) throw e2;
         }
+        await supabase.rpc("accept_privacy", { p_version: PRIVACY_VERSION });
+        try { localStorage.setItem("fs_privacy_ok", PRIVACY_VERSION); } catch { /* */ }
         window.location.href = "/onboarding";
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -89,6 +94,13 @@ export default function LoginScreen() {
                  autoComplete={mode === "accedi" ? "current-password" : "new-password"}
                  value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
 
+          {mode === "registrati" && (
+            <label style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 13, color: "#334155", margin: "2px 0 12px", lineHeight: 1.4 }}>
+              <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} required style={{ marginTop: 2, width: 18, height: 18, flex: "none" }} />
+              <span>Ho almeno 14 anni e accetto l&apos;<a href="/privacy" target="_blank" style={{ color: "#2563EB", fontWeight: 700 }}>informativa privacy</a> e
+                il <a href="/termini" target="_blank" style={{ color: "#2563EB", fontWeight: 700 }}>regolamento</a> del gioco.</span>
+            </label>
+          )}
           <button style={{ ...button, background: "linear-gradient(135deg,#FB923C,#E11D48)", borderRadius: 14, boxShadow: "0 10px 24px rgba(225,29,72,.35)", opacity: busy ? 0.6 : 1 }} disabled={busy}>
             {busy ? "Attendi…" : mode === "accedi" ? "Entra in servizio" : "Arruolati"}
           </button>
@@ -105,6 +117,10 @@ export default function LoginScreen() {
             </div>
           )}
         </form>
+        <div style={{ display: "flex", gap: 14, fontSize: 12.5, fontWeight: 700 }}>
+          <a href="/privacy" style={{ color: "rgba(255,255,255,.92)", textShadow: "0 1px 6px rgba(0,0,0,.6)" }}>Privacy</a>
+          <a href="/termini" style={{ color: "rgba(255,255,255,.92)", textShadow: "0 1px 6px rgba(0,0,0,.6)" }}>Regolamento</a>
+        </div>
       </div>
     </main>
   );

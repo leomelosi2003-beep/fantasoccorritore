@@ -1,5 +1,6 @@
 "use client";
 
+import AdminPrivacyRequests from "@/components/AdminPrivacyRequests";
 import { useCallback, useEffect, useState, type CSSProperties, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { supabase, friendlyError } from "@/lib/supabase";
@@ -286,6 +287,8 @@ export default function Admin() {
             <VolunteerCard c={previewCard} />
           </div>
         </div>
+
+        <AdminPrivacyRequests />
 
         {/* Catalogo */}
         <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "24px 0 10px" }}>

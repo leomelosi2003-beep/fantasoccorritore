@@ -76,7 +76,7 @@ function ToTop() {
   return <button className={`fs-totop${show ? " show" : ""}`} aria-label="Torna su" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>↑</button>;
 }
 
-const NO_CHROME = ["/login", "/onboarding", "/reset", "/recupero", "/maxi", "/admin"];
+const NO_CHROME = ["/login", "/onboarding", "/reset", "/recupero", "/maxi", "/admin", "/privacy", "/termini"];
 
 export default function AppChrome() {
   const path = usePathname() ?? "/";
