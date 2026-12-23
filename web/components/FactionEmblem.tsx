@@ -63,11 +63,12 @@ export default function FactionEmblem({
     );
   }
 
-  // rosso_bianco: croce rossa su fondo bianco, senza cerchio intorno
+  // rosso_bianco: scudo rosso con battito cardiaco bianco (nessuna croce: l'emblema della Croce Rossa è protetto per legge)
   return (
-    <svg {...svg} aria-label="Croce rossa">
-      <rect x="38" y="14" width="24" height="72" fill="#DC2626" />
-      <rect x="14" y="38" width="72" height="24" fill="#DC2626" />
+    <svg {...svg} aria-label="Rosso e bianco">
+      <path d="M50 5 L88 18 V48 C88 72 71 87 50 95 C29 87 12 72 12 48 V18 Z" fill="#DC2626" stroke="#FFFFFF" strokeWidth="3" />
+      <path d="M50 13 L80 23 V48 C80 67 67 79 50 86 C33 79 20 67 20 48 V23 Z" fill="none" stroke="#FFFFFF" strokeWidth="1.5" opacity=".7" />
+      <polyline points="22,54 36,54 42,40 50,68 57,30 63,54 78,54" fill="none" stroke="#FFFFFF" strokeWidth="6" strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   );
 }

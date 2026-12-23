@@ -72,7 +72,7 @@ function demoData(s: string, noPma = false): SceneData {
   if (s.startsWith("pc-")) return demoPC(s);
   if (s.startsWith("ev-")) return demoEv(s);
   const t0 = Date.now() - (Date.now() % 120000);
-  const sigle = ["CVL 12", "PA 7", "PMA CVL", "MISE 21", "CRI 4", "LOG 1", "CVL 31", "SVS 9", "COM 1", "PA 15", "CRI 22", "CVL 5", "MISE 3", "AUTOMED 1", "MOTO 2"];
+  const sigle = ["CVL 12", "PA 7", "PMA CVL", "MISE 21", "SRB 4", "LOG 1", "CVL 31", "SVS 9", "COM 1", "PA 15", "SRB 22", "CVL 5", "MISE 3", "AUTOMED 1", "MOTO 2"];
   const vehicles: SceneVehicle[] = sigle.map((c, i) => ({
     id: "demo" + i, call_sign: c, org_name: i % 3 === 0 ? "La tua associazione" : "Altra associazione", mine: i % 3 === 0,
     status: "in_viaggio", assigned_at: new Date(t0 + i * 7000).toISOString(), arrives_at: new Date(t0 + i * 7000 + 25000 + (i % 4) * 6000).toISOString(),

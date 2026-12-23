@@ -4,6 +4,11 @@ export type Novita = { id: string; date: string; title: string; items: string[] 
 
 export const NOVITA: Novita[] = [
   {
+    id: "2026-12-23b", date: "23 dicembre 2026", title: "🛡️ Nuovo stemma rosso e bianco",
+    items: ["Le associazioni rosso e bianche hanno un nuovo stemma: uno scudo rosso con il battito cardiaco.",
+            "Il nome e la croce della Croce Rossa sono protetti per legge e non si possono usare nel gioco."],
+  },
+  {
     id: "2026-12-23a", date: "23 dicembre 2026", title: "🔒 Privacy e regolamento",
     items: ["Nel menu, sotto \"Info\", trovi l'informativa privacy e il regolamento del gioco.",
             "Dalla pagina Privacy puoi scaricare tutti i tuoi dati in un file o chiedere la chiusura dell'account.",
