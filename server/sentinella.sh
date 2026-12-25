@@ -9,6 +9,16 @@ fail() { local n=$(( $(cat $ST/$1 2>/dev/null || echo 0) + 1 )); echo $n > $ST/$
 ok()   { echo 0 > $ST/$1; }
 psqlq() { timeout 15 docker exec -e PGOPTIONS="-c statement_timeout=10s" supabase-db psql -U supabase_admin -d postgres -X -A -t -c "$1" 2>&1; }
 
+# 0) riavvio richiesto da GitHub: se server/riavvio.txt cambia, riavvia database (docker compose restart) e sito, una volta sola
+REQ=$(cat $BASE/repo/server/riavvio.txt 2>/dev/null); DONE=$(cat $BASE/riavvio.fatto 2>/dev/null)
+if [ -n "$REQ" ] && [ "$REQ" != "$DONE" ]; then
+  echo "$REQ" > $BASE/riavvio.fatto
+  log "riavvio richiesto ($REQ): riavvio database e sito"
+  (cd $SB && timeout 150 docker compose restart >/dev/null 2>&1)
+  sleep 10; systemctl restart fs-web
+  log "riavvio completato"
+fi
+
 # 1) database acceso e che risponde
 if ! docker ps --filter name=^supabase-db$ --filter status=running -q | grep -q .; then
   log "database spento: lo accendo"; (cd $SB && docker compose up -d >/dev/null 2>&1)
